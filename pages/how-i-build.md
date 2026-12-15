@@ -2,65 +2,89 @@
 
 Most of the code in these addons is written by an AI, Claude Code. I come up with the idea, say
 how it should work and look in game, and keep at it until I'm happy with it. Yes, that is vibe
-coding. I still want the addons to be solid, so I stick to a few habits. This page is about
-those.
+coding. I still want the addons to be solid, so I stick to a few habits. The first part of this
+page is for players, the second part for addon developers who want the details.
 
-## Looking things up
+## For players
 
-The WoW API is different on every client and changes with patches. An AI will happily use a
-function that doesn't exist on Classic Era, so I don't let it guess. It checks
+### Made for your version of the game
+
+Most addons run on WoW: Forever and Classic Era, and some on other clients too. The game works a
+bit differently on each, so an addon is checked on every client it says it supports, using that
+client's own spells, items and numbers. Which clients an addon runs on is shown on its page.
+
+### Checked by the computer, then by me
+
+Before a change goes out, a set of automatic checks runs that plays through the addon's features
+and fails loudly when something broke. Then I log in and try the change myself on each client:
+does it look right, does it do what it should, and no error pop-ups. A change isn't done until
+I've seen it working in game.
+
+### Settings where you expect them
+
+An addon with settings has them under Esc > Options > AddOns, and usually also in their own
+window that opens with a slash command (the addon's page tells you which).
+
+### Found a bug, or have an idea?
+
+Open an issue on GitHub; there's an **Issues** button on every addon's page. Tell me which
+version of the game you play, what you did, and paste the error text if you got one (the addon
+[BugSack](https://www.curseforge.com/wow/addons/bugsack) makes that easy).
+
+## For developers
+
+### Looking things up
+
+The WoW API differs per client and changes with patches. An AI will happily use a function that
+doesn't exist on Classic Era, so it doesn't get to guess. It checks
 [warcraft.wiki.gg](https://warcraft.wiki.gg/) first, and Blizzard's own UI code to see how the
-game uses something. If only the game can answer a question (does WoW: Forever have this?), I
-try it in game.
+game uses something. For WoW: Forever there is [thott.bot](https://thott.bot/), which reads the
+game's own data files. Spells, items and the like come from the client's data tables, exported
+per client and version from [wago.tools](https://wago.tools/db2). If only the game can answer a
+question (does WoW: Forever have this?), I try it in game.
 
-## Tests
+### Tests
 
 New behaviour gets a test first, in [busted](https://lunarmodules.github.io/busted/), against a
-fake version of the game. The test has to fail before the code is written, and pass after.
-Linting, all tests and a coverage check run together, and I don't commit while any of them is
-red.
+stubbed game client. The test has to fail before the code is written, and pass after. Lint, all
+tests and a coverage check run as one command, and nothing is committed while it is red.
 
-That fake game is only a guess at how the real one behaves. Where it matters, such as Blizzard's
-own frames or how a text box handles what you type, there are also
-[WoWUnit](https://github.com/Jaliborc/WoWUnit) tests that run inside the real game when you log
-in. Each time the game turned out to work differently than the fake one, I added a test for it.
+The stubs are only a guess at how the real client behaves. Where that matters, such as
+Blizzard's own frames and mixins or how an EditBox handles what you type, there are also
+[WoWUnit](https://github.com/Jaliborc/WoWUnit) tests that run inside the game at login. Each time
+the game turned out to behave differently than the stubs, that difference got a test.
 
-## Playing it
+### In-game checks
 
-Tests don't tell you whether something feels right, so every change also gets a short checklist
-per client: what to look at, what should happen, and no Lua errors in BugSack. A change isn't
-done until I've seen it in game. Test builds take a screenshot the first time each check comes
-up, which helps when something looked off and I want to know what the game actually did.
+Every change also gets a short checklist per client: what to look at, what should happen, and no
+Lua errors in BugSack. Debug builds take a screenshot the first time each check comes up, so I
+can see afterwards what the client actually did.
 
-## Issues and commits
+### Issues and commits
 
 Everything I work on is a GitHub issue, on one board for all addons. Besides Todo, In Progress
-and Done it has a column "Check in game": built, but I haven't seen it in game yet. Every commit
-mentions its issue, and the commit messages follow
+and Done it has a column "Check in game": built, but not yet seen in game. Every commit mentions
+its issue, and commit messages follow
 [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:` and so on), so the
 history doubles as a changelog.
 
-## A few code rules
+### Code rules
 
-- Code that runs a lot (events, tooltips, every frame) doesn't create new tables each time.
+- Code that runs a lot (events, tooltips, OnUpdate) doesn't create new tables each time.
 - Names the game or other addons see, such as saved variables, frames and slash commands, come
-  from the addon's folder name. Renaming an addon is then a small change.
-- Types are annotated for the Lua language server, so the editor catches mistakes early.
-- Options use the standard Ace3 panels: in their own window, and under Esc > Options > AddOns.
+  from the addon's folder name, so renaming an addon is a small change.
+- Classes and API stubs are annotated for the Lua language server.
+- Options use plain AceConfig/AceGUI: their own window, and the same pages under
+  Esc > Options > AddOns.
 - Comments explain the code. What changed, and why, goes in the commit message.
 
-## Classic Era and Forever
+### Clients and git
 
-Most addons run on WoW: Forever and Classic Era. Each client's AddOns folder has its own git
-checkout of the addon, so I always know which version I'm testing where.
+Each client's AddOns folder holds a git worktree of the addon on its own local branch, so every
+client runs exactly the version that was tested for it.
 
-## Libraries
+### Libraries
 
-When two addons need the same thing, I move it into a library (LibDataGrid-1.0,
-LibGoThere-1.0, LibCheers-1.0 and others), with its own tests. All my addons use the same tagged
-version of a library. You'll find them under Libraries.
-
-## Found a bug?
-
-Open an issue on GitHub; there's an Issues button on every addon's page. Mention the client,
-what you did, and the Lua error if you got one.
+When two addons need the same thing, it moves into a library (LibDataGrid-1.0, LibGoThere-1.0,
+LibCheers-1.0 and others) with its own tests. Every addon pins the same tagged version. They are
+under Libraries on this site.
