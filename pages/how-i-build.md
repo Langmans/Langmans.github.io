@@ -88,3 +88,18 @@ client runs exactly the version that was tested for it.
 When two addons need the same thing, it moves into a library (LibDataGrid-1.0, LibGoThere-1.0,
 LibCheers-1.0 and others) with its own tests. Every addon pins the same tagged version. They are
 under Libraries on this site.
+
+## This site
+
+This site is built the same way, and its code is on GitHub:
+[Langmans/Langmans.github.io](https://github.com/Langmans/Langmans.github.io).
+
+I don't write anything twice for it. Every addon page is that addon's own README, which GitHub
+renders. The rest comes from files the addon already has: the icon, the game versions and the
+ElvUI label from its `.toc`, the libraries from its `.pkgmeta`, and the CurseForge button from
+its CurseForge project id. A small Node script with no dependencies puts it all together, and a
+GitHub Actions workflow rebuilds the site every night, so a README change shows up the next day.
+
+The spellbook look came from a design skill for Claude
+([Impeccable](https://github.com/pbakaus/impeccable)): it asked who visits the site, offered a
+few directions, and I picked the spellbook.
