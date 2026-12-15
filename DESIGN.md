@@ -56,6 +56,15 @@ belongs to the game's world; the README column inside a leaf stays a calm readin
 - **View switch**: Spellbook / Table on an index page, a two-part gold control; the choice is
   remembered. The table sorts by its column buttons; a gold triangle marks the sort.
 
+- **Table filters**: a search field and a choice per Category (the toc's `## Category`), Client
+  and Works with, as labelled fields on the parchment above the table; a count shows when rows
+  are hidden.
+- **Inspiration**: a README's `> [!NOTE]` that starts with **Inspiration:** moves into the page
+  head as a margin note: between two gold rules, a gold diamond and "Inspiration" in Marcellus
+  SC, the text in italics. Other GitHub alerts in a README get the same look.
+- **Code**: blocks are the game's macro window, dark leather with light text; highlighting in
+  the game's text colours (gold keywords, quest-green strings, blue numbers, orange functions).
+
 ## Motion
 
 - **Entry to page**: a cross-document view transition; the entry's icon and name move into the

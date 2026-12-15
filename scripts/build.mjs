@@ -72,7 +72,9 @@ async function readTocs(name, branch) {
   if (fields['X-Curse-Project-ID']) links.push({ label: 'CurseForge', url: `https://www.curseforge.com/projects/${fields['X-Curse-Project-ID']}` });
   if (fields['X-Wago-ID']) links.push({ label: 'Wago', url: `https://addons.wago.io/addons/${fields['X-Wago-ID']}` });
   if (fields['X-WoWI-ID']) links.push({ label: 'WoWInterface', url: `https://www.wowinterface.com/downloads/info${fields['X-WoWI-ID']}` });
-  return { clients: CLIENT_ORDER.filter((c) => clients.has(c)), icon, links, integrations };
+  // The game's AddOns list groups addons by `## Category`; colour codes (|cff......|r) dropped.
+  const category = fields.Category?.replace(/\|c[0-9a-f]{8}|\|r/gi, '').trim() || null;
+  return { clients: CLIENT_ORDER.filter((c) => clients.has(c)), icon, links, integrations, category };
 }
 
 /**
@@ -226,6 +228,7 @@ async function buildRepo(name, section, group) {
     release: releases?.[0]?.tag_name ?? null,
     clients: toc.clients,
     integrations: toc.integrations,
+    category: toc.category,
     libraries,
     // sites.json `icons` gives a game icon to a repo whose toc names none, or one the
     // site cannot show (an addon's own .tga); a repo's own IconTexture is preferred.

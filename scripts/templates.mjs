@@ -15,6 +15,9 @@ const wrapName = (name) => escapeHtml(name).replace(/([a-z])(?=[A-Z])|(_)/g, '$1
 
 const built = new Date().toISOString().slice(0, 10);
 
+/** Clients in the order the site lists them (as build.mjs orders them). */
+const CLIENT_LIST = ['Forever', 'Classic Era', 'TBC', 'Wrath', 'Cata', 'Mists', 'Retail'];
+
 /** Relative URL of a section's index page, seen from `base` (the path back to the site root). */
 const sectionUrl = (base, section) => `${base}${section.path ? `${section.path}/` : ''}`;
 
@@ -144,21 +147,44 @@ function entry(base, section, info, h = 'h3') {
 function ledger(base, section, solo) {
   const items = section.groups.flatMap((g) => g.items);
   const withTags = items.some((info) => tags(info, section));
+  const withCategory = items.some((info) => info.category);
   const header = (label, type) =>
     `<th scope="col" aria-sort="none"><button type="button" data-type="${type}">${label}</button></th>`;
-  const rows = section.groups.flatMap((g) => g.items.map((info) => `<tr>
+  // Each row carries what the filters match on: free text, clients, category, works with.
+  const rowData = (info) =>
+    ` data-text="${escapeHtml(`${info.name} ${info.description} ${info.category ?? ''}`.toLowerCase())}"` +
+    ` data-clients="${escapeHtml(info.clients.join('|'))}" data-category="${escapeHtml(info.category ?? '')}"` +
+    ` data-with="${escapeHtml(info.integrations.join('|'))}"`;
+  const choice = (name, label, values) => values.length < 2 ? '' : `<label>${label}
+      <select data-filter="${name}"><option value="">All</option>${values.map((v) => `<option>${escapeHtml(v)}</option>`).join('')}</select>
+    </label>`;
+  const distinct = (pick) => [...new Set(items.flatMap(pick))];
+  const clientList = distinct((i) => i.clients).sort((a, b) => CLIENT_LIST.indexOf(a) - CLIENT_LIST.indexOf(b));
+  const filters = `<div class="ledger-filters" role="search">
+    <label>Search
+      <input type="search" data-filter="text" placeholder="Name or what it does" autocomplete="off">
+    </label>
+    ${choice('category', 'Category', distinct((i) => (i.category ? [i.category] : [])).sort())}
+    ${choice('clients', 'Client', clientList)}
+    ${withTags ? choice('with', 'Works with', distinct((i) => i.integrations).sort()) : ''}
+    <p class="ledger-count" aria-live="polite"></p>
+  </div>`;
+  const rows = section.groups.flatMap((g) => g.items.map((info) => `<tr${rowData(info)}>
   <td data-key="${escapeHtml(info.name.toLowerCase())}"><a class="ledger-name" href="${base}${encodeURI(info.name)}/">${icon(base, info, ' small')}<span>${wrapName(info.name)}</span></a></td>
   ${solo ? '' : `<td data-key="${escapeHtml(g.title)}">${escapeHtml(g.title)}</td>`}
+  ${withCategory ? `<td data-key="${escapeHtml(info.category ?? '~')}">${info.category ? escapeHtml(info.category) : '<span class="none">–</span>'}</td>` : ''}
   <td data-key="${info.clients.length}">${escapeHtml(info.clients.join(', '))}</td>
   ${withTags ? `<td data-key="${escapeHtml(info.integrations.join(' '))}">${tags(info, section) || '<span class="none">–</span>'}</td>` : ''}
   <td class="nowrap" data-key="${escapeHtml(info.release ?? '')}">${escapeHtml(info.release ?? '')}</td>
   <td class="nowrap" data-key="${info.updated ?? ''}">${escapeHtml(info.updated ?? '')}</td>
 </tr>`));
-  return `<div class="ledger-wrap">
+  return `${filters}
+<div class="ledger-wrap">
 <table class="ledger">
   <thead><tr>
     ${header('Name', 'text')}
     ${solo ? '' : header('Group', 'text')}
+    ${withCategory ? header('Category', 'text') : ''}
     ${header('Clients', 'number')}
     ${withTags ? header('Works with', 'text') : ''}
     ${header('Version', 'text')}
@@ -168,6 +194,7 @@ function ledger(base, section, solo) {
 ${rows.join('\n')}
   </tbody>
 </table>
+<p class="ledger-empty" hidden>Nothing matches these filters.</p>
 </div>`;
 }
 
@@ -232,6 +259,14 @@ export function repoPage(site, section, group, info, readme) {
     badges = first[1].replace(/<br\s*\/?>/g, ' ');
     body = body.replace(first[0], '');
   }
+  // The README's "Inspiration" note (a GitHub alert) moves into the head as well, under
+  // the buttons, without GitHub's "Note" title.
+  let inspiration = '';
+  const alert = /<div class="markdown-alert[^"]*"[^>]*>\s*<p class="markdown-alert-title"[^>]*>[\s\S]*?<\/p>([\s\S]*?)<\/div>/.exec(body);
+  if (alert && /<strong>Inspiration:<\/strong>/.test(alert[1])) {
+    inspiration = alert[1].replace(/<strong>Inspiration:<\/strong>\s*/, '').trim();
+    body = body.replace(alert[0], '');
+  }
   const toc = contents(info.headings);
   const sections = site.sections;
   return `${head({ title: `${info.name} · ${site.title}`, description: info.description, base, css: [MARKDOWN_CSS] })}
@@ -250,6 +285,7 @@ ${topBar(site, sections, section, base)}
         <nav class="buttons" aria-label="Links">
           ${info.links.map((l) => `<a class="btn" href="${l.url}">${escapeHtml(l.label)}</a>`).join('\n          ')}
         </nav>
+        ${inspiration ? `<aside class="inspiration" aria-label="Inspiration"><h2>Inspiration</h2>${inspiration}</aside>` : ''}
       </div>
     </header>
     ${toc}
@@ -304,6 +340,24 @@ const VIEWS = `<script>
     });
     body.append(...rows);
   }));
+
+  // Filters: every word of the search must appear; a choice must be one of the row's values.
+  const fields = [...table.querySelectorAll('[data-filter]')];
+  const count = table.querySelector('.ledger-count');
+  const empty = table.querySelector('.ledger-empty');
+  const filter = () => {
+    const words = fields[0].value.toLowerCase().split(/\\s+/).filter(Boolean);
+    let shown = 0;
+    for (const tr of body.rows) {
+      const ok = words.every((w) => tr.dataset.text.includes(w)) &&
+        fields.slice(1).every((f) => !f.value || tr.dataset[f.dataset.filter].split('|').includes(f.value));
+      tr.hidden = !ok;
+      shown += ok;
+    }
+    count.textContent = shown === body.rows.length ? '' : shown + ' of ' + body.rows.length;
+    empty.hidden = shown > 0;
+  };
+  fields.forEach((f) => f.addEventListener('input', filter));
 })();
 </script>`;
 
