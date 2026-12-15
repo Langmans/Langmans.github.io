@@ -35,19 +35,71 @@ ${css.map((href) => `<link rel="stylesheet" href="${href}">`).join('\n')}
 </head>`;
 }
 
-/** The two books (Addons, Libraries) as switches in the top bar. */
+/** The books (Addons, ElvUI, Libraries) and the site's own pages in the top bar. */
 function topBar(site, sections, current, base) {
-  const books = sections
-    .map((s) => `<a href="${sectionUrl(base, s)}"${s === current ? ' aria-current="page"' : ''}>${escapeHtml(s.title)}</a>`)
-    .join('');
+  const link = (href, title, on) => `<a href="${href}"${on ? ' aria-current="page"' : ''}>${escapeHtml(title)}</a>`;
+  const books = sections.map((s) => link(sectionUrl(base, s), s.title, s === current)).join('');
+  const pages = (site.pages ?? []).map((p) => link(`${base}${p.path}/`, p.title, p.path === current?.path && !current.groups)).join('');
   return `<header class="topbar">
   <a class="brand" href="${base}">${escapeHtml(site.title)}</a>
-  <nav class="books" aria-label="Books">${books}</nav>
+  <nav class="books" aria-label="Books">${books}${pages ? `<span class="sep" aria-hidden="true"></span>${pages}` : ''}</nav>
 </header>`;
 }
 
-const icon = (base, info, size = '') =>
-  `<span class="icon${size}"><img src="${base}${info.icon ?? FALLBACK_ICON}" alt="" width="56" height="56" loading="lazy"></span>`;
+/** Contents list beside a long text, from its h2 and h3 headings. */
+function contents(headings) {
+  if (!headings.length) return '';
+  return `<aside class="toc">
+  <details open>
+    <summary>Contents</summary>
+    <ol>
+${headings.map((h) => `      <li class="l${h.level}"><a href="#${escapeHtml(h.id)}">${escapeHtml(h.text)}</a></li>`).join('\n')}
+    </ol>
+  </details>
+</aside>`;
+}
+
+const dropFirstH1 = (html) => html.replace(/<div class="markdown-heading"[^>]*><h1[\s\S]*?<\/div>/, '');
+
+/** A page of the site's own, such as how the addons are built. */
+export function articlePage(site, page, html, headings) {
+  const base = '../';
+  const toc = contents(headings);
+  return `${head({ title: `${page.title} · ${site.title}`, description: page.description, base, css: [MARKDOWN_CSS] })}
+<body>
+${topBar(site, site.sections, page, base)}
+<div class="book">
+  <article class="leaf page${toc ? '' : ' no-toc'}">
+    <header class="entry-head">
+      <span class="icon big"><img src="${base}${page.icon}" alt="" width="56" height="56"></span>
+      <div>
+        <h1>${escapeHtml(page.title)}</h1>
+        <p class="desc">${escapeHtml(page.description)}</p>
+      </div>
+    </header>
+    ${toc}
+    <div class="readme">
+<article class="markdown-body">
+${dropFirstH1(html)}
+</article>
+    </div>
+  </article>
+</div>
+<footer class="foot">Built ${built}.</footer>
+${SPY}
+</body>
+</html>
+`;
+}
+
+/**
+ * A project's icon and name carry the same view-transition-name on the index and on
+ * its own page, so the browser moves them from the entry into the page head.
+ */
+const vt = (kind, info) => ` style="view-transition-name: ${kind}-${info.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}"`;
+
+const icon = (base, info, size = '', shared = false) =>
+  `<span class="icon${size}"${shared ? vt('icon', info) : ''}><img src="${base}${info.icon ?? FALLBACK_ICON}" alt="" width="56" height="56" loading="lazy"></span>`;
 
 /** Clients, release and date, the line under a name where the spellbook shows a spell's rank. */
 function rank(info, withDate = false) {
@@ -73,15 +125,50 @@ function libraryLine(base, info) {
   return `<p class="libs"><span class="libs-label">Libraries</span> ${chips.join(' ')}</p>`;
 }
 
-function entry(base, section, info) {
+/** An entry's name is an h3 under a chapter title, or an h2 in a book without chapters. */
+function entry(base, section, info, h = 'h3') {
   return `<article class="spell">
-  ${icon(base, info)}
+  ${icon(base, info, '', true)}
   <div>
-    <h3><a href="${base}${encodeURI(info.name)}/">${wrapName(info.name)}</a>${tags(info, section)}</h3>
+    <${h}><a href="${base}${encodeURI(info.name)}/"><span class="name"${vt('name', info)}>${wrapName(info.name)}</span></a>${tags(info, section)}</${h}>
     <p>${escapeHtml(info.description)}</p>
     ${info.clients.length || info.release ? `<p class="rank">${rank(info)}</p>` : ''}
   </div>
 </article>`;
+}
+
+/**
+ * The same projects as a table, sortable by its column buttons. Every cell carries
+ * its sort key in data-key, so sorting never parses the visible text.
+ */
+function ledger(base, section, solo) {
+  const items = section.groups.flatMap((g) => g.items);
+  const withTags = items.some((info) => tags(info, section));
+  const header = (label, type) =>
+    `<th scope="col" aria-sort="none"><button type="button" data-type="${type}">${label}</button></th>`;
+  const rows = section.groups.flatMap((g) => g.items.map((info) => `<tr>
+  <td data-key="${escapeHtml(info.name.toLowerCase())}"><a class="ledger-name" href="${base}${encodeURI(info.name)}/">${icon(base, info, ' small')}<span>${wrapName(info.name)}</span></a></td>
+  ${solo ? '' : `<td data-key="${escapeHtml(g.title)}">${escapeHtml(g.title)}</td>`}
+  <td data-key="${info.clients.length}">${escapeHtml(info.clients.join(', '))}</td>
+  ${withTags ? `<td data-key="${escapeHtml(info.integrations.join(' '))}">${tags(info, section) || '<span class="none">–</span>'}</td>` : ''}
+  <td class="nowrap" data-key="${escapeHtml(info.release ?? '')}">${escapeHtml(info.release ?? '')}</td>
+  <td class="nowrap" data-key="${info.updated ?? ''}">${escapeHtml(info.updated ?? '')}</td>
+</tr>`));
+  return `<div class="ledger-wrap">
+<table class="ledger">
+  <thead><tr>
+    ${header('Name', 'text')}
+    ${solo ? '' : header('Group', 'text')}
+    ${header('Clients', 'number')}
+    ${withTags ? header('Works with', 'text') : ''}
+    ${header('Version', 'text')}
+    ${header('Updated', 'text')}
+  </tr></thead>
+  <tbody>
+${rows.join('\n')}
+  </tbody>
+</table>
+</div>`;
 }
 
 export function indexPage(site, sections, section) {
@@ -97,7 +184,7 @@ export function indexPage(site, sections, section) {
     .map((g) => `<section class="chapter" id="${g.id}"${solo ? '' : ` aria-labelledby="${g.id}-title"`}>
   ${solo ? '' : `<h2 id="${g.id}-title">${escapeHtml(g.title)}</h2>`}
   <div class="spells">
-${g.items.map((info) => entry(base, section, info)).join('\n')}
+${g.items.map((info) => entry(base, section, info, solo ? 'h2' : 'h3')).join('\n')}
   </div>
 </section>`)
     .join('\n');
@@ -109,8 +196,17 @@ ${topBar(site, sections, section, base)}
     <header class="leaf-head">
       <h1>${escapeHtml(section.title)}</h1>
       <p>${escapeHtml(section.path ? section.intro : site.intro)}</p>
+      <div class="views" role="group" aria-label="View" hidden>
+        <button type="button" data-view="book" aria-pressed="true">Spellbook</button>
+        <button type="button" data-view="table" aria-pressed="false">Table</button>
+      </div>
     </header>
+    <div class="view-book">
 ${chapters}
+    </div>
+    <div class="view-table" hidden>
+${ledger(base, section, solo)}
+    </div>
   </div>
   ${solo ? '' : `<nav class="tabs" aria-label="Chapters">
 ${tabs}
@@ -118,6 +214,7 @@ ${tabs}
 </div>
 <footer class="foot">Built ${built} from the READMEs on <a href="https://github.com/${site.owner}">github.com/${escapeHtml(site.owner)}</a>.</footer>
 ${SPY}
+${VIEWS}
 </body>
 </html>
 `;
@@ -126,17 +223,16 @@ ${SPY}
 export function repoPage(site, section, group, info, readme) {
   const base = '../';
   // The page header already carries the name; drop the README's own first h1.
-  const body = readme.replace(/<div class="markdown-heading"[^>]*><h1[\s\S]*?<\/div>/, '');
-  const toc = info.headings.length
-    ? `<aside class="toc">
-  <details open>
-    <summary>Contents</summary>
-    <ol>
-${info.headings.map((h) => `      <li class="l${h.level}"><a href="#${escapeHtml(h.id)}">${escapeHtml(h.text)}</a></li>`).join('\n')}
-    </ol>
-  </details>
-</aside>`
-    : '';
+  let body = dropFirstH1(readme);
+  // A README's opening paragraph of badges (CI, release, coverage, clients) moves into
+  // the page head, so every project shows them in the same place.
+  let badges = '';
+  const first = /<p[^>]*>([\s\S]*?)<\/p>/.exec(body);
+  if (first && /<img/.test(first[1]) && !first[1].replace(/<\/?a[^>]*>|<img[^>]*>|<br\s*\/?>|\s/g, '')) {
+    badges = first[1].replace(/<br\s*\/?>/g, ' ');
+    body = body.replace(first[0], '');
+  }
+  const toc = contents(info.headings);
   const sections = site.sections;
   return `${head({ title: `${info.name} · ${site.title}`, description: info.description, base, css: [MARKDOWN_CSS] })}
 <body>
@@ -144,11 +240,12 @@ ${topBar(site, sections, section, base)}
 <div class="book">
   <article class="leaf page${toc ? '' : ' no-toc'}">
     <header class="entry-head">
-      ${icon(base, info, ' big')}
+      ${icon(base, info, ' big', true)}
       <div>
-        <h1>${wrapName(info.name)}${tags(info, section)}</h1>
+        <h1><span class="name"${vt('name', info)}>${wrapName(info.name)}</span>${tags(info, section)}</h1>
         <p class="desc">${escapeHtml(info.description)}</p>
         <p class="rank">${rank(info, true)}</p>
+        ${badges ? `<p class="badges">${badges}</p>` : ''}
         ${libraryLine(base, info)}
         <nav class="buttons" aria-label="Links">
           ${info.links.map((l) => `<a class="btn" href="${l.url}">${escapeHtml(l.label)}</a>`).join('\n          ')}
@@ -167,6 +264,48 @@ ${SPY}
 </html>
 `;
 }
+
+// The Spellbook / Table switch on an index page (remembered per browser) and the
+// table's sorting. Without script the page stays a plain spellbook.
+const VIEWS = `<script>
+(() => {
+  const views = document.querySelector('.views');
+  const book = document.querySelector('.view-book');
+  const table = document.querySelector('.view-table');
+  const show = (view) => {
+    book.hidden = view !== 'book';
+    table.hidden = view !== 'table';
+    document.querySelector('.book').dataset.view = view;
+    views.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === view));
+    try { localStorage.setItem('view', view); } catch {}
+  };
+  views.hidden = false;
+  views.addEventListener('click', (e) => {
+    const view = e.target.closest('button')?.dataset.view;
+    if (!view) return;
+    document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? document.startViewTransition(() => show(view)) : show(view);
+  });
+  let saved = 'book';
+  try { saved = localStorage.getItem('view') || 'book'; } catch {}
+  show(saved);
+
+  const body = table.querySelector('tbody');
+  table.querySelectorAll('th button').forEach((btn, col) => btn.addEventListener('click', () => {
+    const th = btn.parentElement;
+    const dir = th.getAttribute('aria-sort') === 'ascending' ? 'descending' : 'ascending';
+    table.querySelectorAll('th').forEach((h) => h.setAttribute('aria-sort', 'none'));
+    th.setAttribute('aria-sort', dir);
+    const num = btn.dataset.type === 'number';
+    const key = (tr) => tr.children[col].dataset.key;
+    const rows = [...body.rows].sort((a, b) => {
+      const d = num ? key(a) - key(b) : key(a).localeCompare(key(b), undefined, { numeric: true });
+      return dir === 'ascending' ? d : -d;
+    });
+    body.append(...rows);
+  }));
+})();
+</script>`;
 
 // Lights the tab or contents entry of the part being read.
 const SPY = `<script>

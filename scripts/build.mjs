@@ -142,6 +142,39 @@ async function download(url, file) {
   await writeFile(file, Buffer.from(await res.arrayBuffer()));
 }
 
+/** Table of contents: the h2 and h3 headings, with the ids GitHub gave them. */
+const headingsOf = (html) =>
+  [...html.matchAll(/<h([23])[^>]*>(.*?)<\/h\1><a id="([^"]+)"/gs)].map(([, level, text, id]) => ({
+    level: Number(level),
+    id,
+    text: text.replace(/<[^>]+>/g, '').trim(),
+  }));
+
+/** A page of the site's own (sites.json `pages`): markdown in this repo, rendered by GitHub. */
+async function buildPage(page) {
+  const res = await fetch('https://api.github.com/markdown', {
+    method: 'POST',
+    headers: {
+      Accept: 'text/html',
+      'X-GitHub-Api-Version': '2022-11-28',
+      'User-Agent': 'addon-site-build',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: JSON.stringify({ text: await readFile(path.join(root, page.source), 'utf8'), mode: 'markdown' }),
+  });
+  if (!res.ok) throw new Error(`markdown ${page.source}: ${res.status} ${await res.text()}`);
+  // The markdown endpoint gives headings no ids; give them the shape a rendered README
+  // has, so the contents list and the heading styles work the same.
+  const slug = (text) => text.replace(/<[^>]+>/g, '').toLowerCase().replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-');
+  const html = (await res.text()).replace(/<h([1-4])>(.*?)<\/h\1>/gs, (m, level, text) =>
+    `<div class="markdown-heading"><h${level} class="heading-element">${text}</h${level}><a id="${slug(text)}" class="anchor" href="#${slug(text)}" aria-label="Permalink: ${slug(text)}"></a></div>`);
+  const dir = path.join(out, page.path);
+  await mkdir(dir, { recursive: true });
+  const icon = await fetchIcon(page.icon ?? 'inv_misc_questionmark');
+  await writeFile(path.join(dir, 'index.html'), templates.articlePage(site, { ...page, icon }, html, headingsOf(html)));
+  console.log(`${page.path}: page`);
+}
+
 async function buildRepo(name, section, group) {
   const repo = await api(`/repos/${owner}/${name}`);
   if (!repo) {
@@ -183,12 +216,7 @@ async function buildRepo(name, section, group) {
   // links up with its own script; drop the prefix so plain #anchors work.
   html = html.replace(/(id|href)="(#?)user-content-/g, '$1="$2');
 
-  // Table of contents: the README's h2 and h3 headings, with the ids GitHub gave them.
-  const headings = [...html.matchAll(/<h([23])[^>]*>(.*?)<\/h\1><a id="([^"]+)"/gs)].map(([, level, text, id]) => ({
-    level: Number(level),
-    id,
-    text: text.replace(/<[^>]+>/g, '').trim(),
-  }));
+  const headings = headingsOf(html);
 
   const info = {
     name,
@@ -202,7 +230,11 @@ async function buildRepo(name, section, group) {
     // sites.json `icons` gives a game icon to a repo whose toc names none, or one the
     // site cannot show (an addon's own .tga); a repo's own IconTexture is preferred.
     icon: await fetchIcon(toc.icon ?? site.icons?.[name] ?? 'inv_misc_questionmark'),
-    links: [{ label: 'GitHub', url: repo.html_url }, ...toc.links],
+    links: [
+      { label: 'GitHub', url: repo.html_url },
+      ...(repo.has_issues ? [{ label: 'Issues', url: `${repo.html_url}/issues` }] : []),
+      ...toc.links,
+    ],
     headings,
   };
   await mkdir(dir, { recursive: true });
@@ -234,5 +266,6 @@ for (const section of sections) {
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, 'index.html'), templates.indexPage(site, sections, section));
 }
+for (const page of site.pages ?? []) await buildPage(page);
 const count = sections.flatMap((s) => s.groups).reduce((n, g) => n + g.items.length, 0);
 console.log(`Done: ${count} pages in ${path.relative(root, out)}/`);

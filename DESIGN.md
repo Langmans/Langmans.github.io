@@ -48,6 +48,21 @@ belongs to the game's world; the README column inside a leaf stays a calm readin
 - **Contents**: sticky beside the README on wide screens, a closed `<details>` on narrow ones; the
   heading being read gets a gold diamond.
 
+- **Badges**: a README's opening paragraph of badges moves into the page head, under the
+  clients line.
+- **Tables** (in READMEs and the index's table view): no white cells; a gold rule above and
+  below, a header row in Marcellus SC on a faint gold tint, thin ink rules between rows, every
+  other row lightly tinted.
+- **View switch**: Spellbook / Table on an index page, a two-part gold control; the choice is
+  remembered. The table sorts by its column buttons; a gold triangle marks the sort.
+
+## Motion
+
+- **Entry to page**: a cross-document view transition; the entry's icon and name move into the
+  project page's head (0.38s, ease-out), the rest cross-fades. Off under reduced motion.
+- **Spell highlight**: the icon glow on hover and focus (0.2s).
+- Nothing else moves.
+
 ## Layout
 
 - Index: one leaf as an open spread, a spine shadow down the middle, entries in two columns

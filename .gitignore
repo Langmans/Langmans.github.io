@@ -3,3 +3,4 @@ _site/
 .impeccable/review/
 .impeccable/decision-payload.json
 .impeccable/config.local.json
+tasks/

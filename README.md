@@ -15,7 +15,8 @@ there, fetches from GitHub:
 | Icon | `## IconTexture: Interface\Icons\<Name>` in the .toc, fetched from Blizzard's icon renderer; `sites.json` → `icons` for a repo whose toc names none the site can show |
 | Clients | the `## Interface:` numbers of every .toc in the repo root |
 | ElvUI / EllesmereUI label | `ElvUI` or `EllesmereUI*` in the .toc's `Dependencies` / `OptionalDeps` |
-| Link buttons | GitHub always; CurseForge, Wago, WoWInterface from `X-Curse-Project-ID`, `X-Wago-ID`, `X-WoWI-ID` |
+| Badges | the README's opening paragraph of badges, moved into the page head |
+| Link buttons | GitHub always; Issues when the repo has them on; CurseForge, Wago, WoWInterface from `X-Curse-Project-ID`, `X-Wago-ID`, `X-WoWI-ID` |
 | Libraries line | the `externals` of `.pkgmeta`; our own libraries link to their page here |
 | Contents list | the README's `h2` and `h3` headings |
 | Version | the newest GitHub release, if any |
@@ -29,6 +30,9 @@ product facts in [PRODUCT.md](PRODUCT.md).
 `sections` are the books in the top bar (Addons, ElvUI, Libraries); each has `groups`, the
 chapters with their tab on the book's edge. A book with one group shows no tabs. A repo appears
 only when it is listed here.
+
+`pages` are the site's own pages (such as "How I build"): markdown in `pages/`, rendered by
+GitHub's markdown endpoint, linked in the top bar after the books.
 
 ## Build and look locally
 

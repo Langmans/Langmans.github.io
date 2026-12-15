@@ -2,6 +2,15 @@
   "owner": "Langmans",
   "title": "Langmans' WoW addons",
   "intro": "World of Warcraft addons and libraries, mostly for WoW: Forever and Classic Era. Every page here is the project's own README, fetched from GitHub.",
+  "pages": [
+    {
+      "path": "how-i-build",
+      "title": "How I build",
+      "description": "How these addons get made.",
+      "icon": "trade_engineering",
+      "source": "pages/how-i-build.md"
+    }
+  ],
   "icons": {
     "WindToolsFixes": "inv_misc_wrench_01",
     "EltruismFixes": "inv_misc_gear_01",

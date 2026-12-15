@@ -77,6 +77,8 @@ a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 
 
 .books a:hover { color: var(--gold-hi); border-color: var(--gold-lo); }
 
+.books .sep { width: 1px; margin: .3rem .4rem; background: var(--gold-lo); }
+
 .books a[aria-current] {
   color: var(--leather);
   background: linear-gradient(var(--gold-hi), var(--gold));
@@ -206,15 +208,15 @@ a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 
   align-items: start;
 }
 
-.spell h3 { margin: .1rem 0 .2rem; font: 1.2rem/1.2 var(--display); }
+.spell :is(h2, h3) { margin: .1rem 0 .2rem; font: 1.2rem/1.2 var(--display); color: var(--ink); }
 
-.spell h3 a { color: var(--ink); text-decoration: none; }
+.spell :is(h2, h3) a { color: var(--ink); text-decoration: none; }
 
-.spell h3 a::after { content: ""; position: absolute; inset: -.5rem; border-radius: 6px; }
+.spell :is(h2, h3) a::after { content: ""; position: absolute; inset: -.5rem; border-radius: 6px; }
 
-.spell h3 a:focus-visible { outline: none; }
+.spell :is(h2, h3) a:focus-visible { outline: none; }
 
-.spell:has(h3 a:focus-visible) { outline: 2px solid var(--title); outline-offset: .5rem; border-radius: 4px; }
+.spell:has(:is(h2, h3) a:focus-visible) { outline: 2px solid var(--title); outline-offset: .5rem; border-radius: 4px; }
 
 .spell p { margin: 0; color: var(--ink-soft); font-size: .95rem; line-height: 1.45; }
 
@@ -223,7 +225,7 @@ a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 
   filter: brightness(1.12);
 }
 
-.spell:hover h3 a { color: var(--title); }
+.spell:hover :is(h2, h3) a { color: var(--title); }
 
 .spell .rank, .entry-head .rank {
   margin: .35rem 0 0;
@@ -275,6 +277,10 @@ a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 
 .entry-head h1 .tag { font-size: .75rem; vertical-align: .55em; }
 
 .entry-head .desc { margin: 0; max-width: 62ch; color: var(--ink-soft); font-size: 1.05rem; }
+
+.badges { display: flex; flex-wrap: wrap; gap: .3rem; margin: .7rem 0 0; line-height: 0; }
+
+.badges img { height: 20px; width: auto; display: block; }
 
 .libs {
   display: flex;
@@ -399,11 +405,147 @@ a.lib:hover { border-color: var(--gold); color: var(--title); }
 
 .readme .markdown-body pre { border: 1px solid var(--borderColor-muted); }
 
-.readme .markdown-body table { font: .92rem/1.45 var(--ui); }
+/* Tables in a README and the index's table view: a book's table, not a spreadsheet.
+   GitHub's sheet paints rows white whatever its variables say, so every layer is set here. */
+.readme .markdown-body table, .ledger {
+  font: .92rem/1.45 var(--ui);
+  border-collapse: collapse;
+  border-top: 2px solid var(--gold);
+  border-bottom: 2px solid var(--gold);
+}
+
+.readme .markdown-body table tr, .ledger tr { background: transparent; border: 0; }
+
+.readme .markdown-body table tbody tr:nth-child(2n), .ledger tbody tr:nth-child(2n) { background: rgba(110, 75, 30, .07); }
+
+.readme .markdown-body table :is(th, td), .ledger :is(th, td) {
+  border: 0;
+  border-bottom: 1px solid var(--borderColor-muted, rgba(150, 115, 60, .35));
+  padding: .55rem .9rem;
+  text-align: left;
+  vertical-align: top;
+}
+
+.readme .markdown-body table th, .ledger th {
+  font: 400 1rem/1.2 var(--display);
+  color: var(--title);
+  background: rgba(184, 137, 47, .12);
+  border-bottom: 1px solid var(--gold);
+}
+
+.readme .markdown-body table code { background: rgba(110, 75, 30, .12); }
 
 .readme .markdown-body img { border-radius: 4px; }
 
 .readme .markdown-body blockquote { color: var(--ink-soft); border-left-color: var(--gold); }
+
+/* ---------- index: Spellbook / Table switch and the table view ---------- */
+
+.views {
+  display: inline-flex;
+  margin-top: 1.25rem;
+  border: 1px solid var(--gold-lo);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.views[hidden] { display: none; }
+
+.views button {
+  font: .95rem/1 var(--display);
+  color: var(--ink-soft);
+  background: transparent;
+  border: 0;
+  padding: .55rem 1rem;
+  cursor: pointer;
+  transition: color .15s var(--ease), background .15s var(--ease);
+}
+
+.views button + button { border-left: 1px solid var(--gold-lo); }
+
+.views button:hover { color: var(--title); background: rgba(184, 137, 47, .12); }
+
+.views button[aria-pressed="true"] { color: var(--leather); background: linear-gradient(var(--gold-hi), var(--gold)); }
+
+.book[data-view="table"] .tabs { visibility: hidden; }
+
+/* The table spans the whole spread, so the spine stays out of it. */
+.book[data-view="table"] .spread {
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(255, 250, 232, .55), transparent 65%),
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(140, 95, 35, .28)),
+    var(--parchment);
+}
+
+.view-table { margin-top: 2.5rem; }
+
+.ledger-wrap { overflow-x: auto; }
+
+.ledger { width: 100%; min-width: 46rem; }
+
+.ledger td { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+
+.ledger th { padding: 0; }
+
+.ledger th button {
+  all: unset;
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: .6rem .9rem;
+  cursor: pointer;
+}
+
+.ledger th button:focus-visible { outline: 2px solid var(--title); outline-offset: -2px; }
+
+/* Sort mark: a small gold triangle drawn with borders, pointing the way of the sort. */
+.ledger th button::after {
+  content: "";
+  display: inline-block;
+  margin-left: .45em;
+  vertical-align: .15em;
+  border: .3em solid transparent;
+  border-width: .35em .3em;
+}
+
+.ledger th[aria-sort="ascending"] button::after { border-bottom-color: var(--gold); border-top-width: 0; }
+
+.ledger th[aria-sort="descending"] button::after { border-top-color: var(--gold); border-bottom-width: 0; }
+
+.ledger-name {
+  display: inline-flex;
+  align-items: center;
+  gap: .7rem;
+  font: 1.05rem/1.2 var(--display);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.ledger-name:hover { color: var(--title); }
+
+.ledger-name:hover .icon { box-shadow: 0 0 0 1px #fff6d0, 0 0 .6rem .15rem rgba(255, 214, 110, .9); }
+
+.icon.small { width: 2rem; height: 2rem; border-width: 2px; }
+
+.ledger .tag:first-child { margin-left: 0; }
+
+.ledger .none { color: var(--rule); }
+
+.ledger .nowrap { white-space: nowrap; }
+
+/* ---------- moving from an entry to its page ---------- */
+
+@view-transition { navigation: auto; }
+
+.name { display: inline-block; }
+
+::view-transition-group(*) { animation-duration: .38s; animation-timing-function: cubic-bezier(.16, 1, .3, 1); }
+
+::view-transition-old(root) { animation-duration: .18s; }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
 
 /* ---------- footer ---------- */
 
