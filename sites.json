@@ -1,0 +1,96 @@
+{
+  "owner": "Langmans",
+  "title": "Langmans' WoW addons",
+  "intro": "World of Warcraft addons and libraries, mostly for WoW: Forever and Classic Era. Every page here is the project's own README, fetched from GitHub.",
+  "icons": {
+    "WindToolsFixes": "inv_misc_wrench_01",
+    "EltruismFixes": "inv_misc_gear_01",
+    "GatherMate2_MapFilter": "trade_herbalism",
+    "ElvUI_LiquidBars": "inv_potion_137",
+    "ElvUI_PWQLSkin": "inv_misc_note_01"
+  },
+  "sections": [
+    {
+      "title": "Addons",
+      "path": "",
+      "intro": "Addons to install and play with.",
+      "groups": [
+        {
+          "id": "addons",
+          "title": "Addons",
+          "repos": [
+            "Huntsworn",
+            "Lightsworn",
+            "BattleCry",
+            "Engage",
+            "FishCatchVisualizer",
+            "SlotSeeker",
+            "ReagentRecipeVendorTooltips",
+            "HandyNotes_LearnableRecipes",
+            "GatherMate2_MapFilter",
+            "EUI-PetXP",
+            "DebugLogKeeper"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "ElvUI",
+      "path": "elvui",
+      "intro": "Plugins, skins and fixes for ElvUI and the addons built on it.",
+      "integration": "ElvUI",
+      "groups": [
+        {
+          "id": "plugins",
+          "title": "Plugins",
+          "repos": [
+            "ElvUI_SchoolCastbar",
+            "ElvUI_PortraitFX",
+            "ElvUI_PetXP",
+            "ElvUI_LiquidBars"
+          ]
+        },
+        {
+          "id": "skins",
+          "title": "ElvUI skins",
+          "repos": [
+            "ElvUI_RXPSkin",
+            "ElvUI_ProfessionsForeverSkin",
+            "ElvUI_PolestarSkin",
+            "ElvUI_MapSkin",
+            "ElvUI_LFGSkin",
+            "ElvUI_DungeonJournalSkin",
+            "ElvUI_PWQLSkin"
+          ]
+        },
+        {
+          "id": "fixes",
+          "title": "Fixes for ElvUI plugins",
+          "repos": [
+            "WindToolsFixes",
+            "EltruismFixes"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Libraries",
+      "path": "libraries",
+      "intro": "Libraries for addon authors, embedded with LibStub.",
+      "groups": [
+        {
+          "id": "libraries",
+          "title": "Libraries",
+          "repos": [
+            "LibDataGrid-1.0",
+            "LibGoThere-1.0",
+            "LibCheers-1.0",
+            "LibShowMe-1.0",
+            "LibWellFed-1.0",
+            "LibTameable-1.0"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,55 @@
+---
+name: Spellbook
+mode: read
+---
+
+# Design
+
+The site is the game's spellbook. The frame (ground, top bar, tabs, entry heads, buttons)
+belongs to the game's world; the README column inside a leaf stays a calm reading column.
+
+## Tokens
+
+| Token | Value | Use |
+|---|---|---|
+| `--leather` | `#2a1a10` | page ground |
+| `--leather-hi` | `#3d2615` | label background |
+| `--tab` | `#4a2e18` | chapter tabs |
+| `--parchment` | `#efe3c4` | leaves |
+| `--parchment-edge` | `#dcc79a` | leaf edge, top-bar links |
+| `--ink` | `#2f2113` | body text |
+| `--ink-soft` | `#5b4630` | descriptions, secondary text |
+| `--ink-faint` | `#6b5536` | clients line, meta (4.5:1 on parchment) |
+| `--rule` | `#c9b083` | rules, borders on parchment |
+| `--gold`, `--gold-hi`, `--gold-lo` | `#b8892f`, `#e8c66e`, `#6b4a14` | icon rims (bevel: hi top-left, lo bottom-right), current tab, current book |
+| `--title` | `#7a2a1a` | titles in Marcellus SC |
+| `--link` | `#8a2c12` | links in the README |
+| `--yellow` | `#ffd100` | button text, focus ring |
+
+## Type
+
+- **Marcellus SC** (Google Fonts): site name, book and chapter titles, entry names, buttons,
+  README `h2`/`h3`. Never running text.
+- **Reading face**: Iowan Old Style / Palatino / Georgia, 17px in READMEs, measure 72ch.
+- **UI face**: system-ui for small functional text (clients line, labels, contents list, tables).
+- **Monospace** only for code.
+
+## Components
+
+- **Icon**: the game icon at 56px (76px on a project page) inside a 3px gold bevel. Hovering an
+  entry lights it like a spell button under the mouse (a gold glow, the one authored motion).
+- **Entry**: icon, name, ElvUI/EllesmereUI labels, description, clients line. The whole entry is
+  the link (the name's `::after` covers it).
+- **Tabs**: one per chapter on the book's right edge, the first entry's icon on each; the chapter
+  being read stands out further. On narrow screens they sit along the top of the book.
+- **Button**: the game's red panel button with a gold bevel and yellow text, for every link out
+  (GitHub, CurseForge, ...).
+- **Libraries line**: small chips under the meta; our own libraries gold-rimmed.
+- **Contents**: sticky beside the README on wide screens, a closed `<details>` on narrow ones; the
+  heading being read gets a gold diamond.
+
+## Layout
+
+- Index: one leaf as an open spread, a spine shadow down the middle, entries in two columns
+  either side of it. One column under 60rem.
+- Project page: entry head across the leaf, then contents (13.5rem) and README side by side.

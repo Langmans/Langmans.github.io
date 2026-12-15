@@ -1,0 +1,45 @@
+# Langmans.github.io
+
+The site for Langmans' World of Warcraft addons and libraries, built from the projects' own
+READMEs and published with GitHub Pages.
+
+## How it works
+
+`scripts/build.mjs` (Node 22, no dependencies) reads `sites.json` and, for every repo listed
+there, fetches from GitHub:
+
+| What | From |
+|---|---|
+| The page body | `README.md`, already rendered to HTML by the GitHub API |
+| Images | relative images in the README, copied next to the page |
+| Icon | `## IconTexture: Interface\Icons\<Name>` in the .toc, fetched from Blizzard's icon renderer; `sites.json` → `icons` for a repo whose toc names none the site can show |
+| Clients | the `## Interface:` numbers of every .toc in the repo root |
+| ElvUI / EllesmereUI label | `ElvUI` or `EllesmereUI*` in the .toc's `Dependencies` / `OptionalDeps` |
+| Link buttons | GitHub always; CurseForge, Wago, WoWInterface from `X-Curse-Project-ID`, `X-Wago-ID`, `X-WoWI-ID` |
+| Libraries line | the `externals` of `.pkgmeta`; our own libraries link to their page here |
+| Contents list | the README's `h2` and `h3` headings |
+| Version | the newest GitHub release, if any |
+
+`scripts/templates.mjs` holds the HTML, `assets/site.css` the look (a spellbook: leather,
+parchment, gold-rimmed game icons). The design decisions are in [DESIGN.md](DESIGN.md), the
+product facts in [PRODUCT.md](PRODUCT.md).
+
+## sites.json
+
+`sections` are the books in the top bar (Addons, ElvUI, Libraries); each has `groups`, the
+chapters with their tab on the book's edge. A book with one group shows no tabs. A repo appears
+only when it is listed here.
+
+## Build and look locally
+
+```sh
+GITHUB_TOKEN=$(gh auth token) node scripts/build.mjs
+node scripts/serve.mjs   # http://127.0.0.1:4173/
+```
+
+Without a token GitHub allows 60 requests an hour, too few for a full build.
+
+## Publishing
+
+`.github/workflows/pages.yml` builds and deploys on a push to `main`, daily at 04:17 UTC, and on
+demand. Pages must use **GitHub Actions** as its source (Settings → Pages).
