@@ -361,6 +361,24 @@ a.lib:hover { border-color: var(--gold); color: var(--title); }
 
 .readme .markdown-body .markdown-alert { max-width: none; margin: 1rem 0; }
 
+/* In the project head the note takes the free space right of the title; when the head is
+   too narrow for both, it wraps under the buttons at full width. */
+.entry-head { flex-wrap: wrap; container-type: inline-size; }
+
+.entry-head > div { flex: 1 1 26rem; min-width: 0; }
+
+.entry-head .inspiration { flex: 0 1 26rem; margin: .4rem 0 0 auto; font-size: .95rem; }
+
+/* Icon (4.75rem) + gaps + two 26rem columns no longer fit: the note goes under the
+   buttons, lined up with the title and text rather than the icon. */
+@container (max-width: 60rem) {
+  .entry-head .inspiration { flex-basis: 100%; max-width: 62ch; margin: 0 0 0 6.25rem; }
+}
+
+@container (max-width: 30rem) {
+  .entry-head > div, .entry-head .inspiration { flex: none; margin-left: 0; }
+}
+
 .btn {
   font: 1rem/1 var(--display);
   color: var(--yellow);
@@ -424,9 +442,14 @@ a.lib:hover { border-color: var(--gold); color: var(--title); }
 /* The README itself: GitHub's markup, set on parchment at a reading measure. */
 .readme { min-width: 0; }
 
-/* Between the README's intro and the rest: the Inspiration note, then the developer
-   details (badges, dependencies, libraries) in a ruled frame. */
-.project-details { margin: 1.2rem 0 1.8rem; }
+/* Between the README's intro and the rest: the developer details (badges, dependencies,
+   libraries) in a ruled frame. Same measure as the README text (72ch of its reading
+   face), so frame, rule, text and pictures share one left and right edge. */
+.project-details {
+  max-width: 72ch;
+  margin: 1.2rem 0 1.8rem;
+  font: 1.0625rem/1.65 var(--reading);
+}
 
 /* A gold rule with a diamond in the middle closes the details off from the README's body. */
 .project-details::after {
@@ -440,15 +463,7 @@ a.lib:hover { border-color: var(--gold); color: var(--title); }
     linear-gradient(var(--gold), var(--gold)) right center / calc(50% - .6rem) 1px no-repeat;
 }
 
-/* The note reads as an epigraph: centred over the details, its title and text too. */
-.project-details .inspiration { margin: 0 auto; text-align: center; }
-
-.project-details .inspiration h2 { justify-content: center; margin-inline: 0; }
-
-.project-details .inspiration p { margin-inline: auto; }
-
 .project-info {
-  margin-top: 1rem;
   padding: .8rem .95rem .9rem;
   border: 1px solid var(--rule);
   border-radius: 3px;
@@ -815,7 +830,7 @@ a.lib:hover { border-color: var(--gold); color: var(--title); }
 }
 
 @media (max-width: 30rem) {
-  .entry-head { flex-direction: column; gap: 1rem; }
+  .entry-head { flex-direction: column; flex-wrap: nowrap; gap: 1rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {

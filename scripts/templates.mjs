@@ -326,12 +326,11 @@ export function repoPage(site, section, group, info, readme) {
     inspiration = alert[1].replace(/<strong>Inspiration:<\/strong>\s*/, '').trim();
     body = body.replace(alert[0], '');
   }
-  // The note and the developer details (badges, dependencies, libraries) follow the
-  // README's intro and its first picture, so that is what a visitor sees first. They
-  // go between two top-level blocks of the README: after the first paragraph with an
-  // image if it comes before the first h2, else just before that h2.
+  // The developer details (badges, dependencies, libraries) follow the README's intro
+  // and its first picture, so that is what a visitor sees first. They go between two
+  // top-level blocks of the README: after the first paragraph with an image if it
+  // comes before the first h2, else just before that h2.
   const details = [
-    inspiration ? `<aside class="inspiration" aria-label="Inspiration"><h2>Inspiration</h2>${inspiration}</aside>` : '',
     badges || info.requires?.length || info.optional?.length || info.libraries.length
       ? `<section class="project-info" aria-label="Project details">
         ${badges ? `<p class="badges">${badges}</p>` : ''}
@@ -369,6 +368,7 @@ ${topBar(site, sections, section, base)}
           ${info.links.map((l) => `<a class="btn" href="${l.url}">${BUTTON_ICONS[l.label] ?? ''}${escapeHtml(l.label)}</a>`).join('\n          ')}
         </nav>
       </div>
+      ${inspiration ? `<aside class="inspiration" aria-label="Inspiration"><h2>Inspiration</h2>${inspiration}</aside>` : ''}
     </header>
     ${toc}
     <div class="readme">

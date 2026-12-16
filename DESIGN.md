@@ -51,10 +51,9 @@ belongs to the game's world; the README column inside a leaf stays a calm readin
 
 - **Badges**: a README's opening paragraph of badges moves into the project details frame.
 - **Project details**: badges and the chip rows share a ruled frame on faintly lighter
-  parchment. It follows the README's intro and first picture, after the Inspiration note, so
-  the head holds only icon, name, description, clients and the buttons. On a project page the
-  Inspiration note above it is centred, title and text, as an epigraph; a gold rule with a
-  diamond in the middle closes the block off from the rest of the README.
+  parchment. It follows the README's intro and first picture, at the README text's measure
+  (72ch), so frame, text and pictures share one left and right edge; a gold rule with a
+  diamond in the middle closes it off from the rest of the README.
 - **Tables** (in READMEs and the index's table view): no white cells; a gold rule above and
   below, a header row in Marcellus SC on a faint gold tint, thin ink rules between rows, every
   other row lightly tinted.
@@ -64,9 +63,11 @@ belongs to the game's world; the README column inside a leaf stays a calm readin
 - **Table filters**: a search field and a choice per Category (the toc's `## Category`), Client
   and UI (the ElvUI/EllesmereUI integrations; their tooltip still says "Works with"), as labelled fields on the parchment above the table; a count shows when rows
   are hidden.
-- **Inspiration**: a README's `> [!NOTE]` that starts with **Inspiration:** moves to just after
-  the README's intro and first picture, as a margin note: between two gold rules, a gold diamond and "Inspiration" in Marcellus
-  SC, the text in italics. Other GitHub alerts in a README get the same look.
+- **Inspiration**: a README's `> [!NOTE]` that starts with **Inspiration:** moves into the
+  project head, in the free space right of the title, as a margin note: between two gold
+  rules, a gold diamond and "Inspiration" in Marcellus SC, the text in italics. When the head
+  is too narrow for both it wraps under the buttons, lined up with the title. Other GitHub
+  alerts in a README get the same look.
 - **Code**: blocks are the game's macro window, dark leather with light text; highlighting in
   the game's text colours (gold keywords, quest-green strings, blue numbers, orange functions).
 - **Lightbox**: a README image opens on a parchment sheet with a gold rim over darkened
@@ -90,6 +91,7 @@ belongs to the game's world; the README column inside a leaf stays a calm readin
 
 - Index: one leaf as an open spread, a spine shadow down the middle, entries in two columns
   either side of it. One column under 60rem.
-- Project page: entry head across the leaf (name, description, clients, buttons), then contents
-  (13.5rem) and README side by side; the Inspiration note and the details frame sit inside the
-  README after its intro and first picture, or before its first h2 when the picture comes later.
+- Project page: entry head across the leaf (name, description, clients, buttons; the
+  Inspiration note to the right), then contents (13.5rem) and README side by side; the details
+  frame sits inside the README after its intro and first picture, or before its first h2 when
+  the picture comes later.
