@@ -17,6 +17,7 @@ there, fetches from GitHub:
 | ElvUI / EllesmereUI label | `ElvUI` or `EllesmereUI*` in the .toc's `Dependencies` / `OptionalDeps` |
 | Badges | the README's opening paragraph of badges, moved into the page head |
 | Link buttons | GitHub always; Issues when the repo has them on; CurseForge, Wago, WoWInterface from `X-Curse-Project-ID`, `X-Wago-ID`, `X-WoWI-ID` |
+| Requires / Optional | the toc's `Dependencies`/`RequiredDeps` and `OptionalDeps`; Optional leaves out debug and test hooks (_DebugLog, OAPDebug, WoWUnit) and libraries |
 | Libraries line | the `externals` of `.pkgmeta`; our own libraries link to their page here |
 | Contents list | the README's `h2` and `h3` headings |
 | Version | the newest GitHub release, if any |

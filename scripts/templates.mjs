@@ -118,15 +118,18 @@ const tags = (info, section) =>
     .map((t) => `<span class="tag" title="Works with ${escapeHtml(t)}">${escapeHtml(t)}</span>`)
     .join('');
 
-/** The embedded libraries, each a link: our own to its page here, others to their repo. */
-function libraryLine(base, info) {
-  if (!info.libraries.length) return '';
-  const chips = info.libraries.map((l) => {
+/**
+ * A labelled row of chips: the toc's required and optional addons, or the embedded
+ * libraries. Our own projects link to their page here, others to their repo if known.
+ */
+function chipLine(base, label, items) {
+  if (!items?.length) return '';
+  const chips = items.map((l) => {
     const href = l.page ? `${base}${encodeURI(l.page)}/` : l.url;
     const cls = l.page ? 'lib own' : 'lib';
     return href ? `<a class="${cls}" href="${href}">${escapeHtml(l.label)}</a>` : `<span class="${cls}">${escapeHtml(l.label)}</span>`;
   });
-  return `<p class="libs"><span class="libs-label">Libraries</span> ${chips.join(' ')}</p>`;
+  return `<p class="libs"><span class="libs-label">${label}</span> ${chips.join(' ')}</p>`;
 }
 
 /** An entry's name is an h3 under a chapter title, or an h2 in a book without chapters. */
@@ -282,7 +285,9 @@ ${topBar(site, sections, section, base)}
         <p class="desc">${escapeHtml(info.description)}</p>
         <p class="rank">${rank(info, true)}</p>
         ${badges ? `<p class="badges">${badges}</p>` : ''}
-        ${libraryLine(base, info)}
+        ${chipLine(base, 'Requires', info.requires)}
+        ${chipLine(base, 'Optional', info.optional)}
+        ${chipLine(base, 'Libraries', info.libraries)}
         <nav class="buttons" aria-label="Links">
           ${info.links.map((l) => `<a class="btn" href="${l.url}">${escapeHtml(l.label)}</a>`).join('\n          ')}
         </nav>

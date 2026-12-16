@@ -45,6 +45,16 @@ function clientOf(interfaceNumber) {
 }
 const CLIENT_ORDER = ['Forever', 'Classic Era', 'TBC', 'Wrath', 'Cata', 'Mists', 'Retail'];
 
+/** Repos with a page on this site. */
+const own = new Set(site.sections.flatMap((s) => s.groups.flatMap((g) => g.repos)));
+
+/**
+ * Optional dependencies a player has no use for on a project page: test and debug
+ * hooks, and libraries (they are listed from the .pkgmeta instead).
+ */
+const hiddenOptional = (dep) =>
+  /^(_DebugLog|OAPDebug|WoWUnit|Ace3|LibStub)$/i.test(dep) || /^Lib/.test(dep) || /-\d+\.\d+$/.test(dep);
+
 /**
  * What the repo's .toc files say: the clients it supports, its icon and the ids of
  * the sites it is published on. Every .toc in the repo root counts; the first
@@ -54,15 +64,20 @@ async function readTocs(name, branch) {
   const listing = (await api(`/repos/${owner}/${name}/contents/?ref=${branch}`)) ?? [];
   const fields = {};
   const clients = new Set();
-  const deps = new Set();
+  const required = new Set();
+  const optional = new Set();
   for (const entry of listing.filter((e) => e.type === 'file' && e.name.endsWith('.toc'))) {
     const text = await (await fetch(entry.download_url)).text();
     for (const [, key, value] of text.matchAll(/^##\s*([\w-]+)\s*:\s*(.+?)\s*$/gm)) {
+      // Dependency lists are comma separated; a folder name may hold spaces ("LFG - How It Should Be").
+      const list = () => value.split(',').map((d) => d.trim()).filter(Boolean);
       if (key === 'Interface') value.split(/[,\s]+/).map(clientOf).forEach((c) => c && clients.add(c));
-      else if (/^(Dependencies|RequiredDeps|Dep\w*|OptionalDeps)$/i.test(key)) value.split(/[,\s]+/).forEach((d) => d && deps.add(d.toLowerCase()));
+      else if (/^OptionalDeps$/i.test(key)) list().forEach((d) => optional.add(d));
+      else if (/^(Dependencies|RequiredDeps|Dep\w*)$/i.test(key)) list().forEach((d) => required.add(d));
       else fields[key] ??= value;
     }
   }
+  const deps = new Set([...required, ...optional].map((d) => d.toLowerCase()));
   // Works with ElvUI or EllesmereUI: either one is a dependency or optional dependency.
   const integrations = [];
   if (deps.has('elvui')) integrations.push('ElvUI');
@@ -75,7 +90,13 @@ async function readTocs(name, branch) {
   // The game's AddOns list groups addons by `## Category`; colour codes (|cff......|r) dropped.
   // ElvUI and its plugins only give localised categories; the site shows the English one.
   const category = (fields.Category ?? fields['Category-enUS'])?.replace(/\|c[0-9a-f]{8}|\|r/gi, '').trim() || null;
-  return { clients: CLIENT_ORDER.filter((c) => clients.has(c)), icon, links, integrations, category };
+  // Each dependency is a chip; one of our own projects links to its page here.
+  const chip = (dep) => ({ label: dep, page: own.has(dep) ? dep : undefined });
+  return {
+    clients: CLIENT_ORDER.filter((c) => clients.has(c)), icon, links, integrations, category,
+    requires: [...required].map(chip),
+    optional: [...optional].filter((d) => !required.has(d) && !hiddenOptional(d)).map(chip),
+  };
 }
 
 /**
@@ -98,7 +119,6 @@ async function readLibraries(name, branch) {
     if (!byRepo.has(key)) byRepo.set(key, []);
     byRepo.get(key).push(lib);
   }
-  const own = new Set(site.sections.flatMap((s) => s.groups.flatMap((g) => g.repos)));
   return [...byRepo].map(([url, names]) => {
     const repoName = /github\.com\/[^/]+\/([^/.]+(?:\.\d+)?)/.exec(url)?.[1];
     const label = names.length > 1 && repoName ? repoName : names[0];
@@ -231,6 +251,8 @@ async function buildRepo(name, section, group) {
     integrations: toc.integrations,
     category: toc.category,
     libraries,
+    requires: toc.requires,
+    optional: toc.optional,
     // sites.json `icons` gives a game icon to a repo whose toc names none, or one the
     // site cannot show (an addon's own .tga); a repo's own IconTexture is preferred.
     icon: await fetchIcon(toc.icon ?? site.icons?.[name] ?? 'inv_misc_questionmark'),
