@@ -352,6 +352,9 @@ a.lib:hover { border-color: var(--gold); color: var(--title); }
 
 .markdown-body .markdown-alert > p + p { margin-top: .5rem; }
 
+/* The README sentence continues after "Inspiration:"; standing alone it starts a sentence. */
+.inspiration h2 + p::first-letter { text-transform: uppercase; }
+
 .readme .markdown-body .markdown-alert { max-width: none; margin: 1rem 0; }
 
 .btn {
