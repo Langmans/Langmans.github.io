@@ -68,6 +68,10 @@ belongs to the game's world; the README column inside a leaf stays a calm readin
 - **Lightbox**: a README image opens on a parchment sheet with a gold rim over darkened
   leather, its alt text as an italic caption. Esc or any click closes it; ctrl/middle click
   still opens the file.
+- **Changes page**: the project's CHANGELOG.md as a leaf of its own under the project page,
+  same head (icon and name keep their view-transition names), versions as the contents.
+- **Button icons**: Octicons (GitHub mark, issue, history) before the label, in the button's
+  yellow with its text shadow; buttons without an icon stay text only.
 - **External links**: a text link that leaves the site ends in a small drawn arrow up and out
   (an SVG mask in the link colour). Buttons, chips and image links go without.
 

@@ -115,6 +115,7 @@ function rank(info, withDate = false) {
 const octicon = (d) => `<svg class="btn-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
 const BUTTON_ICONS = {
   GitHub: octicon('M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z'),
+  Changes: octicon('m.427 1.927 1.215 1.215a8.002 8.002 0 1 1-1.6 5.685.75.75 0 1 1 1.493-.154 6.5 6.5 0 1 0 1.18-4.458l1.358 1.358A.25.25 0 0 1 3.896 6H.25A.25.25 0 0 1 0 5.75V2.104a.25.25 0 0 1 .427-.177ZM7.75 4a.75.75 0 0 1 .75.75v2.992l2.028.812a.75.75 0 0 1-.557 1.392l-2.5-1A.751.751 0 0 1 7 8.25v-3.5A.75.75 0 0 1 7.75 4Z'),
   Issues: octicon('M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z'),
 };
 
@@ -136,7 +137,7 @@ function chipLine(base, label, items) {
     const cls = l.page ? 'lib own' : 'lib';
     return href ? `<a class="${cls}" href="${href}">${escapeHtml(l.label)}</a>` : `<span class="${cls}">${escapeHtml(l.label)}</span>`;
   });
-  return `<p class="libs"><span class="libs-label">${label}</span> ${chips.join(' ')}</p>`;
+  return `<p class="libs"><span class="libs-label">${label}</span> <span class="lib-chips">${chips.join(' ')}</span></p>`;
 }
 
 /** An entry's name is an h3 under a chapter title, or an h2 in a book without chapters. */
@@ -253,6 +254,42 @@ ${tabs}
 <footer class="foot">Built ${built} from the READMEs on <a href="https://github.com/${site.owner}">github.com/${escapeHtml(site.owner)}</a>.</footer>
 ${SPY}
 ${VIEWS}
+</body>
+</html>
+`;
+}
+
+/**
+ * A project's CHANGELOG.md, one folder below its page. The icon and name carry the
+ * project page's view-transition names, so they stay put when moving between the two.
+ */
+export function changesPage(site, section, info, changelog, headings) {
+  const base = '../../';
+  const toc = contents(headings);
+  return `${head({ title: `Changes · ${info.name} · ${site.title}`, description: `What changed in ${info.name}.`, base, icon: info.icon, css: [MARKDOWN_CSS] })}
+<body>
+${topBar(site, site.sections, section, base)}
+<div class="book">
+  <article class="leaf page${toc ? '' : ' no-toc'}">
+    <header class="entry-head">
+      ${icon(base, info, ' big', true)}
+      <div>
+        <h1><span class="name"${vt('name', info)}>${wrapName(info.name)}</span></h1>
+        <p class="desc">What changed, newest first.</p>
+        <nav class="buttons" aria-label="Links">
+          <a class="btn" href="../">README</a>
+          <a class="btn" href="${info.url}/blob/HEAD/CHANGELOG.md">${BUTTON_ICONS.GitHub}CHANGELOG.md</a>
+        </nav>
+      </div>
+    </header>
+    ${toc}
+    <div class="readme">
+${dropFirstH1(changelog)}
+    </div>
+  </article>
+</div>
+<footer class="foot">From the changelog of <a href="${info.url}">${escapeHtml(site.owner)}/${escapeHtml(info.name)}</a>, built ${built}.</footer>
+${SPY}
 </body>
 </html>
 `;

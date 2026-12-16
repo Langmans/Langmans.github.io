@@ -205,8 +205,9 @@ async function buildRepo(name, section, group) {
     return null;
   }
   const branch = repo.default_branch;
-  const [readme, releases, toc, libraries] = await Promise.all([
+  const [readme, changelog, releases, toc, libraries] = await Promise.all([
     api(`/repos/${owner}/${name}/readme`, 'application/vnd.github.html+json'),
+    api(`/repos/${owner}/${name}/contents/CHANGELOG.md`, 'application/vnd.github.html+json'),
     api(`/repos/${owner}/${name}/releases?per_page=1`),
     readTocs(name, branch),
     readLibraries(name, branch),
@@ -259,12 +260,19 @@ async function buildRepo(name, section, group) {
     links: [
       { label: 'GitHub', url: repo.html_url },
       ...(repo.has_issues ? [{ label: 'Issues', url: `${repo.html_url}/issues` }] : []),
+      ...(changelog ? [{ label: 'Changes', url: 'changes/' }] : []),
       ...toc.links,
     ],
     headings,
   };
   await mkdir(dir, { recursive: true });
   await writeFile(path.join(dir, 'index.html'), templates.repoPage(site, section, group, info, html));
+  // CHANGELOG.md gets a page of its own at <name>/changes/, its versions as the contents.
+  if (changelog) {
+    const changes = changelog.replace(/(id|href)="(#?)user-content-/g, '$1="$2');
+    await mkdir(path.join(dir, 'changes'), { recursive: true });
+    await writeFile(path.join(dir, 'changes', 'index.html'), templates.changesPage(site, section, info, changes, headingsOf(changes)));
+  }
   console.log(`${name}: ${assets.size} image(s)${info.release ? `, ${info.release}` : ''}`);
   return info;
 }

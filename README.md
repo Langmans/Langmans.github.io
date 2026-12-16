@@ -19,6 +19,7 @@ there, fetches from GitHub:
 | Link buttons | GitHub always; Issues when the repo has them on; CurseForge, Wago, WoWInterface from `X-Curse-Project-ID`, `X-Wago-ID`, `X-WoWI-ID` |
 | Requires / Optional | the toc's `Dependencies`/`RequiredDeps` and `OptionalDeps`; Optional leaves out debug and test hooks (_DebugLog, OAPDebug, WoWUnit) and libraries |
 | Libraries line | the `externals` of `.pkgmeta`; our own libraries link to their page here |
+| Changes page | `CHANGELOG.md`, rendered by the GitHub API, at `<name>/changes/`; a Changes button on the project page when the file exists |
 | Contents list | the README's `h2` and `h3` headings |
 | Version | the newest GitHub release, if any |
 

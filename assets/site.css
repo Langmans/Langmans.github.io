@@ -282,19 +282,20 @@ a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 
 
 .badges img { height: 20px; width: auto; display: block; }
 
+/* The label in its own column; chips that wrap line up under the chips, not the label. */
 .libs {
   display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
-  gap: .35rem;
   margin: .7rem 0 0;
   font: .8rem/1.3 var(--ui);
 }
 
+.lib-chips { display: flex; flex-wrap: wrap; gap: .35rem; flex: 1; min-width: 0; }
+
 /* Requires, Optional and Libraries stack as one block, their chips in one column. */
 .libs + .libs { margin-top: .35rem; }
 
-.libs-label { color: var(--ink-faint); margin-right: .2rem; min-width: 4.8rem; }
+.libs-label { flex: none; color: var(--ink-faint); margin-right: .55rem; min-width: 4.8rem; }
 
 .lib {
   padding: .2rem .5rem;
