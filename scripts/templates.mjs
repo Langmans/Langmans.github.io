@@ -21,7 +21,8 @@ const CLIENT_LIST = ['Forever', 'Classic Era', 'TBC', 'Wrath', 'Cata', 'Mists', 
 /** Relative URL of a section's index page, seen from `base` (the path back to the site root). */
 const sectionUrl = (base, section) => `${base}${section.path ? `${section.path}/` : ''}`;
 
-function head({ title, description, base, css = [] }) {
+/** `icon` is the favicon: the project's or page's own icon, the site's on an index page. */
+function head({ title, description, base, icon, css = [] }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -30,7 +31,7 @@ function head({ title, description, base, css = [] }) {
 <meta name="color-scheme" content="light">
 <title>${escapeHtml(title)}</title>
 <meta name="description" content="${escapeHtml(description)}">
-<link rel="icon" href="${base}${FALLBACK_ICON}">
+<link rel="icon" href="${base}${icon ?? FALLBACK_ICON}">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${FONTS}">
 ${css.map((href) => `<link rel="stylesheet" href="${href}">`).join('\n')}
@@ -68,7 +69,7 @@ const dropFirstH1 = (html) => html.replace(/<div class="markdown-heading"[^>]*><
 export function articlePage(site, page, html, headings) {
   const base = '../';
   const toc = contents(headings);
-  return `${head({ title: `${page.title} · ${site.title}`, description: page.description, base, css: [MARKDOWN_CSS] })}
+  return `${head({ title: `${page.title} · ${site.title}`, description: page.description, base, icon: page.icon, css: [MARKDOWN_CSS] })}
 <body>
 ${topBar(site, site.sections, page, base)}
 <div class="book">
@@ -215,7 +216,7 @@ ${g.items.map((info) => entry(base, section, info, solo ? 'h2' : 'h3')).join('\n
   </div>
 </section>`)
     .join('\n');
-  return `${head({ title: section.path ? `${section.title} · ${site.title}` : site.title, description: section.intro, base })}
+  return `${head({ title: section.path ? `${section.title} · ${site.title}` : site.title, description: section.intro, base, icon: site.iconPath })}
 <body>
 ${topBar(site, sections, section, base)}
 <div class="book${solo ? ' solo' : ''}">
@@ -269,7 +270,7 @@ export function repoPage(site, section, group, info, readme) {
   }
   const toc = contents(info.headings);
   const sections = site.sections;
-  return `${head({ title: `${info.name} · ${site.title}`, description: info.description, base, css: [MARKDOWN_CSS] })}
+  return `${head({ title: `${info.name} · ${site.title}`, description: info.description, base, icon: info.icon, css: [MARKDOWN_CSS] })}
 <body>
 ${topBar(site, sections, section, base)}
 <div class="book">

@@ -12,7 +12,7 @@ there, fetches from GitHub:
 |---|---|
 | The page body | `README.md`, already rendered to HTML by the GitHub API |
 | Images | relative images in the README, copied next to the page |
-| Icon | `## IconTexture: Interface\Icons\<Name>` in the .toc, fetched from Blizzard's icon renderer; `sites.json` → `icons` for a repo whose toc names none the site can show |
+| Icon | `## IconTexture: Interface\Icons\<Name>` in the .toc, fetched from Blizzard's icon renderer; `sites.json` → `icons` for a repo whose toc names none the site can show. It is also the page's favicon; the index pages use `sites.json` → `icon` |
 | Clients | the `## Interface:` numbers of every .toc in the repo root |
 | ElvUI / EllesmereUI label | `ElvUI` or `EllesmereUI*` in the .toc's `Dependencies` / `OptionalDeps` |
 | Badges | the README's opening paragraph of badges, moved into the page head |

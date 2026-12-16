@@ -1,6 +1,7 @@
 {
   "owner": "Langmans",
   "title": "Langmans' WoW addons",
+  "icon": "inv_misc_book_09",
   "intro": "World of Warcraft addons and libraries, mostly for WoW: Forever and Classic Era. Every page here is the project's own README, fetched from GitHub.",
   "pages": [
     {

@@ -251,7 +251,8 @@ const templates = await import('./templates.mjs');
 await rm(out, { recursive: true, force: true });
 await mkdir(path.join(out, 'assets'), { recursive: true });
 await copyFile(path.join(root, 'assets', 'site.css'), path.join(out, 'assets', 'site.css'));
-await fetchIcon('inv_misc_questionmark'); // favicon and the icon of a project whose toc names none
+await fetchIcon('inv_misc_questionmark'); // the icon of a project whose toc names none
+site.iconPath = await fetchIcon(site.icon ?? 'inv_misc_questionmark'); // favicon of the index pages
 
 // Each section of sites.json becomes its own index page (addons at /, libraries
 // at /libraries/); its groups are the chapters on that page.
