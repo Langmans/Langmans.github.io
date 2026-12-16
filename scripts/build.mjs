@@ -73,7 +73,8 @@ async function readTocs(name, branch) {
   if (fields['X-Wago-ID']) links.push({ label: 'Wago', url: `https://addons.wago.io/addons/${fields['X-Wago-ID']}` });
   if (fields['X-WoWI-ID']) links.push({ label: 'WoWInterface', url: `https://www.wowinterface.com/downloads/info${fields['X-WoWI-ID']}` });
   // The game's AddOns list groups addons by `## Category`; colour codes (|cff......|r) dropped.
-  const category = fields.Category?.replace(/\|c[0-9a-f]{8}|\|r/gi, '').trim() || null;
+  // ElvUI and its plugins only give localised categories; the site shows the English one.
+  const category = (fields.Category ?? fields['Category-enUS'])?.replace(/\|c[0-9a-f]{8}|\|r/gi, '').trim() || null;
   return { clients: CLIENT_ORDER.filter((c) => clients.has(c)), icon, links, integrations, category };
 }
 
