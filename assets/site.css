@@ -378,6 +378,10 @@ a.lib:hover { border-color: var(--gold); color: var(--title); }
 
 .btn:active { transform: translateY(1px); filter: brightness(.95); }
 
+.btn:has(.btn-icon) { display: inline-flex; align-items: center; gap: .45rem; }
+
+.btn-icon { flex: none; width: 1em; height: 1em; filter: drop-shadow(0 1px 0 #000); }
+
 .toc { align-self: start; position: sticky; top: 1.25rem; max-height: calc(100vh - 2.5rem); overflow-y: auto; }
 
 .toc summary {
