@@ -167,7 +167,7 @@ function ledger(base, section, solo) {
     </label>
     ${choice('category', 'Category', distinct((i) => (i.category ? [i.category] : [])).sort())}
     ${choice('clients', 'Client', clientList)}
-    ${withTags ? choice('with', 'Works with', distinct((i) => i.integrations).sort()) : ''}
+    ${withTags ? choice('with', 'UI', distinct((i) => i.integrations).sort()) : ''}
     <p class="ledger-count" aria-live="polite"></p>
   </div>`;
   const rows = section.groups.flatMap((g) => g.items.map((info) => `<tr${rowData(info)}>
@@ -187,7 +187,7 @@ function ledger(base, section, solo) {
     ${solo ? '' : header('Group', 'text')}
     ${withCategory ? header('Category', 'text') : ''}
     ${header('Clients', 'number')}
-    ${withTags ? header('Works with', 'text') : ''}
+    ${withTags ? header('UI', 'text') : ''}
     ${header('Version', 'text')}
     ${header('Updated', 'text')}
   </tr></thead>

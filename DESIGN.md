@@ -57,7 +57,7 @@ belongs to the game's world; the README column inside a leaf stays a calm readin
   remembered. The table sorts by its column buttons; a gold triangle marks the sort.
 
 - **Table filters**: a search field and a choice per Category (the toc's `## Category`), Client
-  and Works with, as labelled fields on the parchment above the table; a count shows when rows
+  and UI (the ElvUI/EllesmereUI integrations; their tooltip still says "Works with"), as labelled fields on the parchment above the table; a count shows when rows
   are hidden.
 - **Inspiration**: a README's `> [!NOTE]` that starts with **Inspiration:** moves into the page
   head as a margin note: between two gold rules, a gold diamond and "Inspiration" in Marcellus
