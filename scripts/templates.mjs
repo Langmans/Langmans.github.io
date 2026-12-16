@@ -302,6 +302,7 @@ ${body}
 </div>
 <footer class="foot">From the README of <a href="${info.url}">${escapeHtml(site.owner)}/${escapeHtml(info.name)}</a>, built ${built}.</footer>
 ${SPY}
+${LIGHTBOX}
 </body>
 </html>
 `;
@@ -382,5 +383,35 @@ const SPY = `<script>
   }, { rootMargin: '0px 0px -70% 0px' });
   targets.forEach((t) => io.observe(t));
   light(targets[0].id);
+})();
+</script>`;
+
+// A README image opens larger in a dialog. GitHub wraps each one in a link to
+// itself; a plain click opens the dialog, ctrl/middle click still opens the file.
+// Esc, a click anywhere or the close button shut it.
+const LIGHTBOX = `<dialog class="lightbox" aria-label="Image">
+  <figure><figcaption></figcaption></figure>
+  <button type="button" class="lightbox-close" aria-label="Close">Close</button>
+</dialog>
+<script>
+(() => {
+  const box = document.querySelector('.lightbox');
+  const caption = box.querySelector('figcaption');
+  const big = caption.before(document.createElement('img')) ?? caption.previousElementSibling;
+  const zoomable = (img) => {
+    const a = img.closest('a');
+    return !a || a.getAttribute('href') === img.getAttribute('src');
+  };
+  document.querySelectorAll('.readme img').forEach((img) => zoomable(img) && img.classList.add('zoomable'));
+  document.querySelector('.readme')?.addEventListener('click', (e) => {
+    const img = e.target.closest('img.zoomable');
+    if (!img || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+    e.preventDefault();
+    big.src = img.currentSrc || img.src;
+    big.alt = img.alt;
+    caption.textContent = img.alt;
+    box.showModal();
+  });
+  box.addEventListener('click', () => box.close());
 })();
 </script>`;

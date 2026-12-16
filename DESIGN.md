@@ -65,6 +65,11 @@ belongs to the game's world; the README column inside a leaf stays a calm readin
   SC, the text in italics. Other GitHub alerts in a README get the same look.
 - **Code**: blocks are the game's macro window, dark leather with light text; highlighting in
   the game's text colours (gold keywords, quest-green strings, blue numbers, orange functions).
+- **Lightbox**: a README image opens on a parchment sheet with a gold rim over darkened
+  leather, its alt text as an italic caption. Esc or any click closes it; ctrl/middle click
+  still opens the file.
+- **External links**: a text link that leaves the site ends in a small drawn arrow up and out
+  (an SVG mask in the link colour). Buttons, chips and image links go without.
 
 ## Motion
 
