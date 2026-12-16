@@ -52,7 +52,9 @@ belongs to the game's world; the README column inside a leaf stays a calm readin
 - **Badges**: a README's opening paragraph of badges moves into the project details frame.
 - **Project details**: badges and the chip rows share a ruled frame on faintly lighter
   parchment. It follows the README's intro and first picture, after the Inspiration note, so
-  the head holds only icon, name, description, clients and the buttons.
+  the head holds only icon, name, description, clients and the buttons. On a project page the
+  Inspiration note above it is centred, title and text, as an epigraph; a gold rule with a
+  diamond in the middle closes the block off from the rest of the README.
 - **Tables** (in READMEs and the index's table view): no white cells; a gold rule above and
   below, a header row in Marcellus SC on a faint gold tint, thin ink rules between rows, every
   other row lightly tinted.

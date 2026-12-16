@@ -426,9 +426,26 @@ a.lib:hover { border-color: var(--gold); color: var(--title); }
 
 /* Between the README's intro and the rest: the Inspiration note, then the developer
    details (badges, dependencies, libraries) in a ruled frame. */
-.project-details { margin: 1.2rem 0 1.6rem; }
+.project-details { margin: 1.2rem 0 1.8rem; }
 
-.project-details .inspiration { margin-top: 0; }
+/* A gold rule with a diamond in the middle closes the details off from the README's body. */
+.project-details::after {
+  content: "";
+  display: block;
+  height: .55rem;
+  margin-top: 1.6rem;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M5 0 10 5 5 10 0 5Z' fill='%23b8892f'/%3E%3C/svg%3E") center / .55rem .55rem no-repeat,
+    linear-gradient(var(--gold), var(--gold)) left center / calc(50% - .6rem) 1px no-repeat,
+    linear-gradient(var(--gold), var(--gold)) right center / calc(50% - .6rem) 1px no-repeat;
+}
+
+/* The note reads as an epigraph: centred over the details, its title and text too. */
+.project-details .inspiration { margin: 0 auto; text-align: center; }
+
+.project-details .inspiration h2 { justify-content: center; margin-inline: 0; }
+
+.project-details .inspiration p { margin-inline: auto; }
 
 .project-info {
   margin-top: 1rem;

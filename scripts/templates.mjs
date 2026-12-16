@@ -3,7 +3,10 @@
 // book's edge for the groups. All paths are relative, so the site works at any
 // base URL and from a local server.
 
-const MARKDOWN_CSS = 'https://cdn.jsdelivr.net/npm/github-markdown-css@5/github-markdown-light.min.css';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+
+const MARKDOWN_CSS ='https://cdn.jsdelivr.net/npm/github-markdown-css@5/github-markdown-light.min.css';
 const FONTS = 'https://fonts.googleapis.com/css2?family=Marcellus+SC&display=swap';
 const FALLBACK_ICON = 'icons/inv_misc_questionmark.jpg';
 
@@ -14,6 +17,10 @@ export const escapeHtml = (s) =>
 const wrapName = (name) => escapeHtml(name).replace(/([a-z])(?=[A-Z])|(_)/g, '$1$2<wbr>');
 
 const built = new Date().toISOString().slice(0, 10);
+
+// The stylesheet's link carries a hash of its content, so a browser fetches it again
+// after every change instead of styling new markup with a cached old copy.
+const cssVersion = createHash('sha256').update(readFileSync(new URL('../assets/site.css', import.meta.url))).digest('hex').slice(0, 10);
 
 /** Clients in the order the site lists them (as build.mjs orders them). */
 const CLIENT_LIST = ['Forever', 'Classic Era', 'TBC', 'Wrath', 'Cata', 'Mists', 'Retail'];
@@ -35,7 +42,7 @@ function head({ title, description, base, icon, css = [] }) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${FONTS}">
 ${css.map((href) => `<link rel="stylesheet" href="${href}">`).join('\n')}
-<link rel="stylesheet" href="${base}assets/site.css">
+<link rel="stylesheet" href="${base}assets/site.css?v=${cssVersion}">
 </head>`;
 }
 
