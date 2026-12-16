@@ -424,6 +424,22 @@ a.lib:hover { border-color: var(--gold); color: var(--title); }
 /* The README itself: GitHub's markup, set on parchment at a reading measure. */
 .readme { min-width: 0; }
 
+/* Between the README's intro and the rest: the Inspiration note, then the developer
+   details (badges, dependencies, libraries) in a ruled frame. */
+.project-details { margin: 1.2rem 0 1.6rem; }
+
+.project-details .inspiration { margin-top: 0; }
+
+.project-info {
+  margin-top: 1rem;
+  padding: .8rem .95rem .9rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: rgba(255, 250, 232, .35);
+}
+
+.project-info > :first-child { margin-top: 0; }
+
 .readme .markdown-body {
   --fgColor-default: var(--ink);
   --fgColor-muted: var(--ink-soft);

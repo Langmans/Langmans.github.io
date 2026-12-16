@@ -111,9 +111,13 @@ function rank(info, withDate = false) {
   return parts.filter(Boolean).map(escapeHtml).join(' <span aria-hidden="true">/</span> ');
 }
 
-/** Octicons (16px, MIT) before a button's label; buttons without one stay text only. */
-const octicon = (d) => `<svg class="btn-icon" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
+/**
+ * Icons before a button's label: Octicons (16px grid, MIT) and the CurseForge mark from
+ * Simple Icons (24px grid, CC0). Buttons without one stay text only.
+ */
+const octicon = (d, size = 16) => `<svg class="btn-icon" viewBox="0 0 ${size} ${size}" width="16" height="16" aria-hidden="true"><path fill="currentColor" d="${d}"/></svg>`;
 const BUTTON_ICONS = {
+  CurseForge: octicon('M18.326 9.2145S23.2261 8.4418 24 6.1882h-7.5066V4.4H0l2.0318 2.3576V9.173s5.1267-.2665 7.1098 1.2372c2.7146 2.516-3.053 5.917-3.053 5.917L5.0995 19.6c1.5465-1.4726 4.494-3.3775 9.8983-3.2857-2.0565.65-4.1245 1.6651-5.7344 3.2857h10.9248l-1.0288-3.2726s-7.918-4.6688-.8336-7.1127z', 24),
   GitHub: octicon('M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z'),
   Changes: octicon('m.427 1.927 1.215 1.215a8.002 8.002 0 1 1-1.6 5.685.75.75 0 1 1 1.493-.154 6.5 6.5 0 1 0 1.18-4.458l1.358 1.358A.25.25 0 0 1 3.896 6H.25A.25.25 0 0 1 0 5.75V2.104a.25.25 0 0 1 .427-.177ZM7.75 4a.75.75 0 0 1 .75.75v2.992l2.028.812a.75.75 0 0 1-.557 1.392l-2.5-1A.751.751 0 0 1 7 8.25v-3.5A.75.75 0 0 1 7.75 4Z'),
   Issues: octicon('M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z'),
@@ -315,6 +319,32 @@ export function repoPage(site, section, group, info, readme) {
     inspiration = alert[1].replace(/<strong>Inspiration:<\/strong>\s*/, '').trim();
     body = body.replace(alert[0], '');
   }
+  // The note and the developer details (badges, dependencies, libraries) follow the
+  // README's intro and its first picture, so that is what a visitor sees first. They
+  // go between two top-level blocks of the README: after the first paragraph with an
+  // image if it comes before the first h2, else just before that h2.
+  const details = [
+    inspiration ? `<aside class="inspiration" aria-label="Inspiration"><h2>Inspiration</h2>${inspiration}</aside>` : '',
+    badges || info.requires?.length || info.optional?.length || info.libraries.length
+      ? `<section class="project-info" aria-label="Project details">
+        ${badges ? `<p class="badges">${badges}</p>` : ''}
+        ${chipLine(base, 'Requires', info.requires)}
+        ${chipLine(base, 'Optional', info.optional)}
+        ${chipLine(base, 'Libraries', info.libraries)}
+      </section>` : '',
+  ].join('\n');
+  if (details.trim()) {
+    const h2 = body.search(/<div class="markdown-heading"[^>]*><h2/);
+    const picture = /<p[^>]*>(?:(?!<\/p>)[\s\S])*?<img[\s\S]*?<\/p>/.exec(body);
+    const at = picture && (h2 < 0 || picture.index < h2) ? picture.index + picture[0].length : h2;
+    const open = /<article class="markdown-body[^"]*"[^>]*>/.exec(body);
+    if (at > (open ? open.index + open[0].length : 0) && open) {
+      // Close the README's article around the details, so its link and paragraph styles stay out.
+      body = `${body.slice(0, at)}\n</article>\n<div class="project-details">${details}</div>\n${open[0]}\n${body.slice(at)}`;
+    } else {
+      body = `<div class="project-details">${details}</div>\n${body}`;
+    }
+  }
   const toc = contents(info.headings);
   const sections = site.sections;
   return `${head({ title: `${info.name} · ${site.title}`, description: info.description, base, icon: info.icon, css: [MARKDOWN_CSS] })}
@@ -328,14 +358,9 @@ ${topBar(site, sections, section, base)}
         <h1><span class="name"${vt('name', info)}>${wrapName(info.name)}</span>${tags(info, section)}</h1>
         <p class="desc">${escapeHtml(info.description)}</p>
         <p class="rank">${rank(info, true)}</p>
-        ${badges ? `<p class="badges">${badges}</p>` : ''}
-        ${chipLine(base, 'Requires', info.requires)}
-        ${chipLine(base, 'Optional', info.optional)}
-        ${chipLine(base, 'Libraries', info.libraries)}
         <nav class="buttons" aria-label="Links">
           ${info.links.map((l) => `<a class="btn" href="${l.url}">${BUTTON_ICONS[l.label] ?? ''}${escapeHtml(l.label)}</a>`).join('\n          ')}
         </nav>
-        ${inspiration ? `<aside class="inspiration" aria-label="Inspiration"><h2>Inspiration</h2>${inspiration}</aside>` : ''}
       </div>
     </header>
     ${toc}

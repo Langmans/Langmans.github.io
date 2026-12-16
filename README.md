@@ -15,7 +15,7 @@ there, fetches from GitHub:
 | Icon | `## IconTexture: Interface\Icons\<Name>` in the .toc, fetched from Blizzard's icon renderer; `sites.json` → `icons` for a repo whose toc names none the site can show. It is also the page's favicon; the index pages use `sites.json` → `icon` |
 | Clients | the `## Interface:` numbers of every .toc in the repo root |
 | ElvUI / EllesmereUI label | `ElvUI` or `EllesmereUI*` in the .toc's `Dependencies` / `OptionalDeps` |
-| Badges | the README's opening paragraph of badges, moved into the page head |
+| Badges | the README's opening paragraph of badges, moved into the details frame after the intro |
 | Link buttons | GitHub always; Issues when the repo has them on; CurseForge, Wago, WoWInterface from `X-Curse-Project-ID`, `X-Wago-ID`, `X-WoWI-ID` |
 | Requires / Optional | the toc's `Dependencies`/`RequiredDeps` and `OptionalDeps`; Optional leaves out debug and test hooks (_DebugLog, OAPDebug, WoWUnit) and libraries |
 | Libraries line | the `externals` of `.pkgmeta`; our own libraries link to their page here |
