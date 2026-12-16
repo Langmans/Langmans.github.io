@@ -46,8 +46,10 @@ belongs to the game's world; the README column inside a leaf stays a calm readin
   (GitHub, CurseForge, ...).
 - **Requires / Optional / Libraries**: rows of small chips, labels in one column; our own
   projects gold-rimmed and linked.
-- **Contents**: sticky beside the README on wide screens, a closed `<details>` on narrow ones; the
-  heading being read gets a gold diamond.
+- **Contents**: sticky beside the README on wide screens; "Top" first, back to the page head.
+  On narrow screens a closed `<details>` bar stuck to the top of the screen, naming the part
+  being read after "Contents"; it closes again after a jump. The heading being read gets a
+  gold diamond.
 
 - **Badges**: a README's opening paragraph of badges moves into the project details frame.
 - **Project details**: badges and the chip rows share a ruled frame on faintly lighter

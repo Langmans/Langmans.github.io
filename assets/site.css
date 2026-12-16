@@ -410,6 +410,9 @@ a.lib:hover { border-color: var(--gold); color: var(--title); }
   margin-bottom: .6rem;
 }
 
+/* The part being read, after "Contents" in the closed bar on narrow screens only. */
+.toc-now { display: none; }
+
 .toc ol { list-style: none; margin: 0; padding: 0; font: .875rem/1.35 var(--ui); }
 
 .toc li { margin: 0; }
@@ -823,8 +826,26 @@ a.lib:hover { border-color: var(--gold); color: var(--title); }
   .leaf-head, .chapter h2 { max-width: none; }
   .spells { grid-template-columns: minmax(0, 1fr); }
   .page { grid-template-columns: minmax(0, 1fr); }
-  .toc { position: static; max-height: none; margin-bottom: 1.5rem; padding: .75rem 1rem; border: 1px solid var(--rule); border-radius: 4px; }
+  /* The contents stay at the top of the screen as a bar that names the part being read;
+     opened, the list scrolls inside it. */
+  .toc {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    max-height: 75vh;
+    margin-bottom: 1.5rem;
+    padding: .75rem 1rem;
+    border: 1px solid var(--rule);
+    border-radius: 0 0 4px 4px;
+    background: var(--parchment);
+    box-shadow: 0 .4rem .8rem -.4rem rgba(60, 35, 10, .35);
+  }
   .toc summary { margin: 0; }
+  .toc-now { display: inline; margin-left: .6rem; color: var(--ink-faint); font: .85rem/1.2 var(--ui); }
+  .toc-now:not(:empty)::before { content: "· "; }
+  .toc details[open] .toc-now { display: none; }
+  /* A jump lands below the sticky bar; GitHub puts the id on the anchor beside the heading. */
+  .readme .markdown-body :is(h2, h3, h4, .anchor), #top { scroll-margin-top: 4rem; }
   .toc details[open] summary { margin-bottom: .6rem; }
   .books { margin-left: 0; }
 }

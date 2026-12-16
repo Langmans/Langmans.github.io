@@ -57,14 +57,17 @@ function topBar(site, sections, current, base) {
 </header>`;
 }
 
-/** Contents list beside a long text, from its h2 and h3 headings. */
+/**
+ * Contents list beside a long text, from its h2 and h3 headings. "Top" comes first: it
+ * goes back to the page head and the text before the first heading.
+ */
 function contents(headings) {
   if (!headings.length) return '';
   return `<aside class="toc">
   <details open>
-    <summary>Contents</summary>
+    <summary>Contents<span class="toc-now"></span></summary>
     <ol>
-${headings.map((h) => `      <li class="l${h.level}"><a href="#${escapeHtml(h.id)}">${escapeHtml(h.text)}</a></li>`).join('\n')}
+${[{ level: 2, id: 'top', text: 'Top' }, ...headings].map((h) => `      <li class="l${h.level}"><a href="#${escapeHtml(h.id)}">${escapeHtml(h.text)}</a></li>`).join('\n')}
     </ol>
   </details>
 </aside>`;
@@ -81,7 +84,7 @@ export function articlePage(site, page, html, headings) {
 ${topBar(site, site.sections, page, base)}
 <div class="book">
   <article class="leaf page${toc ? '' : ' no-toc'}">
-    <header class="entry-head">
+    <header class="entry-head" id="top">
       <span class="icon big"><img src="${base}${page.icon}" alt="" width="56" height="56"></span>
       <div>
         <h1>${escapeHtml(page.title)}</h1>
@@ -282,7 +285,7 @@ export function changesPage(site, section, info, changelog, headings) {
 ${topBar(site, site.sections, section, base)}
 <div class="book">
   <article class="leaf page${toc ? '' : ' no-toc'}">
-    <header class="entry-head">
+    <header class="entry-head" id="top">
       ${icon(base, info, ' big', true)}
       <div>
         <h1><span class="name"${vt('name', info)}>${wrapName(info.name)}</span></h1>
@@ -358,7 +361,7 @@ export function repoPage(site, section, group, info, readme) {
 ${topBar(site, sections, section, base)}
 <div class="book">
   <article class="leaf page${toc ? '' : ' no-toc'}">
-    <header class="entry-head">
+    <header class="entry-head" id="top">
       ${icon(base, info, ' big', true)}
       <div>
         <h1><span class="name"${vt('name', info)}>${wrapName(info.name)}</span>${tags(info, section)}</h1>
@@ -444,15 +447,25 @@ const VIEWS = `<script>
 })();
 </script>`;
 
-// Lights the tab or contents entry of the part being read.
+// Lights the tab or contents entry of the part being read. On a narrow screen the
+// contents are a closed sticky bar: it names that part, and closes again after a jump.
 const SPY = `<script>
 (() => {
-  if (matchMedia('(max-width: 60rem)').matches) document.querySelector('.toc details')?.removeAttribute('open');
+  const narrow = matchMedia('(max-width: 60rem)').matches;
+  const details = document.querySelector('.toc details');
+  const now = document.querySelector('.toc-now');
+  if (narrow) details?.removeAttribute('open');
+  details?.querySelector('ol').addEventListener('click', (e) => {
+    if (narrow && e.target.closest('a')) details.removeAttribute('open');
+  });
   const links = [...document.querySelectorAll('.tabs a, .toc a')];
   const byId = new Map(links.map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
   const targets = [...byId.keys()].map((id) => document.getElementById(id)).filter(Boolean);
   if (!targets.length) return;
-  const light = (id) => links.forEach((a) => a.toggleAttribute('aria-current', a === byId.get(id)));
+  const light = (id) => {
+    links.forEach((a) => a.toggleAttribute('aria-current', a === byId.get(id)));
+    if (now) now.textContent = id === 'top' ? '' : byId.get(id)?.textContent ?? '';
+  };
   const io = new IntersectionObserver((seen) => {
     const top = seen.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
     if (top) light(top.target.id);
