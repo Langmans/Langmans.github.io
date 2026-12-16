@@ -46,7 +46,8 @@ belongs to the game's world; the README column inside a leaf stays a calm readin
   (GitHub, CurseForge, ...).
 - **Requires / Optional / Libraries**: rows of small chips, labels in one column; our own
   projects gold-rimmed and linked.
-- **Contents**: sticky beside the README on wide screens; "Top" first, back to the page head.
+- **Contents**: sticky beside the README on wide screens; first an entry back to the page head,
+  "Introduction" on a README or a page of the site's own, "Top" on a changelog.
   On narrow screens a closed `<details>` bar stuck to the top of the screen, naming the part
   being read after "Contents"; it closes again after a jump. The heading being read gets a
   gold diamond.

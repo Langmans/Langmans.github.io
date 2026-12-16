@@ -58,16 +58,17 @@ function topBar(site, sections, current, base) {
 }
 
 /**
- * Contents list beside a long text, from its h2 and h3 headings. "Top" comes first: it
- * goes back to the page head and the text before the first heading.
+ * Contents list beside a long text, from its h2 and h3 headings. Its first entry goes
+ * back to the page head: "Introduction" where text comes before the first heading (a
+ * README, a page of the site's own), "Top" where it does not (a changelog).
  */
-function contents(headings) {
+function contents(headings, first = 'Introduction') {
   if (!headings.length) return '';
   return `<aside class="toc">
   <details open>
     <summary>Contents<span class="toc-now"></span></summary>
     <ol>
-${[{ level: 2, id: 'top', text: 'Top' }, ...headings].map((h) => `      <li class="l${h.level}"><a href="#${escapeHtml(h.id)}">${escapeHtml(h.text)}</a></li>`).join('\n')}
+${[{ level: 2, id: 'top', text: first }, ...headings].map((h) => `      <li class="l${h.level}"><a href="#${escapeHtml(h.id)}">${escapeHtml(h.text)}</a></li>`).join('\n')}
     </ol>
   </details>
 </aside>`;
@@ -279,7 +280,7 @@ ${VIEWS}
  */
 export function changesPage(site, section, info, changelog, headings) {
   const base = '../../';
-  const toc = contents(headings);
+  const toc = contents(headings, 'Top');
   return `${head({ title: `Changes · ${info.name} · ${site.title}`, description: `What changed in ${info.name}.`, base, icon: info.icon, css: [MARKDOWN_CSS] })}
 <body>
 ${topBar(site, site.sections, section, base)}
