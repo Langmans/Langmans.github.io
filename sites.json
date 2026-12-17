@@ -16,8 +16,7 @@
     "WindToolsFixes": "inv_misc_wrench_01",
     "EltruismFixes": "inv_misc_gear_01",
     "GatherMate2_MapFilter": "trade_herbalism",
-    "ElvUI_LiquidBars": "inv_potion_137",
-    "ElvUI_PWQLSkin": "inv_misc_note_01"
+    "ElvUI_LiquidBars": "inv_potion_137"
   },
   "sections": [
     {
@@ -69,8 +68,7 @@
             "ElvUI_PolestarSkin",
             "ElvUI_MapSkin",
             "ElvUI_LFGSkin",
-            "ElvUI_DungeonJournalSkin",
-            "ElvUI_PWQLSkin"
+            "ElvUI_DungeonJournalSkin"
           ]
         },
         {
@@ -97,7 +95,8 @@
             "LibCheers-1.0",
             "LibShowMe-1.0",
             "LibWellFed-1.0",
-            "LibTameable-1.0"
+            "LibTameable-1.0",
+            "LibPallyPowerSync-1.0"
           ]
         }
       ]
