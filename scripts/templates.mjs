@@ -165,25 +165,38 @@ const tags = (info, section) =>
     .map((t) => `<span class="tag" title="Works with ${escapeHtml(t)}">${escapeHtml(t)}</span>`)
     .join('');
 
-/**
- * A labelled row of chips: the toc's required and optional addons, or the embedded
- * libraries. Our own projects link to their page here, others to their repo if known.
- */
-function chipLine(base, label, items) {
-  if (!items?.length) return '';
-  const chips = items.map((l) => {
-    const href = l.page ? `${base}${encodeURI(l.page)}/` : l.url;
-    const cls = l.page ? 'lib own' : 'lib';
-    return href ? `<a class="${cls}" href="${href}">${escapeHtml(l.label)}</a>` : `<span class="${cls}">${escapeHtml(l.label)}</span>`;
-  });
-  return `<p class="libs"><span class="libs-label">${label}</span> <span class="lib-chips">${chips.join(' ')}</span></p>`;
-}
+/** Where an addon or library of the box leads: its page here, else its repo if known. */
+const target = (base, item) => (item.page ? `${base}${encodeURI(item.page)}/` : item.url);
 
-/** The pages under docs/ as chips. */
+/** A label of the box with what belongs to it. */
+const boxLine = (label, body) => `<div class="info-line"><span class="info-label">${label}</span> ${body}</div>`;
+
+/** Pages to read, as a contents list. */
 function docLine(label, docs) {
   if (!docs?.length) return '';
-  const chips = docs.map((d) => `<a class="lib own" href="${encodeURI(d.url)}">${escapeHtml(d.title)}</a>`);
-  return `<p class="libs"><span class="libs-label">${label}</span> <span class="lib-chips">${chips.join(' ')}</span></p>`;
+  const rows = docs.map((d) => `<li><a href="${encodeURI(d.url)}">${escapeHtml(d.title)}</a></li>`);
+  return boxLine(label, `<ul class="info-pages">${rows.join('')}</ul>`);
+}
+
+/** Other addons, each on a plate, one of ours with its icon. */
+function addonLine(base, label, items) {
+  if (!items?.length) return '';
+  const plates = items.map((a) => {
+    const href = target(base, a);
+    const body = `${a.icon ? `<img src="${base}${a.icon}" alt="" width="20" height="20" loading="lazy">` : ''}${escapeHtml(a.label)}`;
+    return href ? `<a class="addon" href="${href}">${body}</a>` : `<span class="addon">${body}</span>`;
+  });
+  return boxLine(label, `<span class="info-addons">${plates.join(' ')}</span>`);
+}
+
+/** The embedded libraries, in one quiet sentence. */
+function libraryLine(base, label, items) {
+  if (!items?.length) return '';
+  const names = items.map((l) => {
+    const href = target(base, l);
+    return href ? `<a href="${href}">${escapeHtml(l.label)}</a>` : escapeHtml(l.label);
+  });
+  return boxLine(label, `<span class="info-libs">${names.join(', ')}</span>`);
 }
 
 /** An entry's name is an h3 under a chapter title, or an h2 in a book without chapters. */
@@ -406,10 +419,10 @@ export function repoPage(site, section, group, info, readme) {
         ${badges ? `<p class="badges">${badges}</p>` : ''}
         ${docLine('Modules', info.modules)}
         ${docLine('Pages', info.docs)}
-        ${chipLine(base, 'Goes well with', info.recommended)}
-        ${chipLine(base, 'Requires', info.requires)}
-        ${chipLine(base, 'Optional', info.optional)}
-        ${chipLine(base, 'Libraries', info.libraries)}
+        ${addonLine(base, 'Goes well with', info.recommended)}
+        ${addonLine(base, 'Requires', info.requires)}
+        ${addonLine(base, 'Optional', info.optional)}
+        ${libraryLine(base, 'Libraries', info.libraries)}
       </section>` : '',
   ].join('\n');
   if (details.trim()) {

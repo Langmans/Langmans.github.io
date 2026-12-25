@@ -282,33 +282,64 @@ a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 
 
 .badges img { height: 20px; width: auto; display: block; }
 
-/* The label in its own column; chips that wrap line up under the chips, not the label. */
-.libs {
-  display: flex;
+/* The box with what belongs to a project. Three kinds of things, each with its own look: pages to
+   read are a contents list, addons are plates with their icon, libraries are a line of small text. */
+.info-line {
+  display: grid;
+  grid-template-columns: 6.6rem minmax(0, 1fr);
   align-items: baseline;
-  margin: .7rem 0 0;
-  font: .8rem/1.3 var(--ui);
+  padding: .6rem 0;
+  font: .85rem/1.4 var(--ui);
 }
 
-.lib-chips { display: flex; flex-wrap: wrap; gap: .35rem; flex: 1; min-width: 0; }
+.info-line + .info-line { border-top: 1px solid var(--rule); }
 
-/* Requires, Optional and Libraries stack as one block, their chips in one column. */
-.libs + .libs { margin-top: .35rem; }
+.info-label { color: var(--ink-faint); }
 
-.libs-label { flex: none; color: var(--ink-faint); margin-right: .55rem; min-width: 5.6rem; }
+.info-pages { margin: 0; padding: 0; list-style: none; columns: 12.5rem; column-gap: 1.5rem; }
 
-.lib {
-  padding: .2rem .5rem;
+.info-pages li { break-inside: avoid; padding: .12rem 0 .12rem .95rem; position: relative; }
+
+.info-pages li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .68em;
+  width: .38rem;
+  height: .38rem;
+  background: var(--gold);
+  rotate: 45deg;
+}
+
+.info-pages a { font: 1rem/1.35 var(--reading); text-decoration: none; }
+
+.info-pages a:hover { text-decoration: underline; }
+
+.info-addons { display: flex; flex-wrap: wrap; gap: .4rem; }
+
+.addon {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 1.75rem;
+  padding: .15rem .6rem;
+  color: var(--ink-soft);
   border: 1px solid var(--rule);
   border-radius: 3px;
-  color: var(--ink-soft);
   text-decoration: none;
-  background: rgba(255, 250, 232, .45);
 }
 
-a.lib:hover { border-color: var(--gold); color: var(--title); }
+.addon:has(img) { padding-left: .2rem; }
 
-.lib.own { border-color: var(--gold); color: var(--title); font-weight: 600; }
+.addon img { display: block; border: 1px solid var(--gold-lo); border-radius: 2px; }
+
+a.addon { color: var(--title); border-color: var(--gold); font-weight: 600; background: rgba(255, 250, 232, .6); }
+
+a.addon:hover { background: var(--parchment); border-color: var(--gold-lo); }
+
+.info-libs { color: var(--ink-faint); font-size: .8rem; line-height: 1.6; }
+
+@media (max-width: 34rem) { .info-line { grid-template-columns: minmax(0, 1fr); row-gap: .3rem; } }
 
 .buttons { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.1rem; }
 

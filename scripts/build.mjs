@@ -61,8 +61,14 @@ const hiddenOptional = (dep) =>
  * the sites it is published on. Every .toc in the repo root counts; the first
  * value of a field wins.
  */
-async function readTocs(name, branch) {
-  const listing = (await api(`/repos/${owner}/${name}/contents/?ref=${branch}`)) ?? [];
+const tocs = new Map();
+function readTocs(name) {
+  if (!tocs.has(name)) tocs.set(name, parseTocs(name));
+  return tocs.get(name);
+}
+
+async function parseTocs(name) {
+  const listing = (await api(`/repos/${owner}/${name}/contents/`)) ?? [];
   const fields = {};
   const clients = new Set();
   const required = new Set();
@@ -93,13 +99,13 @@ async function readTocs(name, branch) {
   // The game's AddOns list groups addons by `## Category`; colour codes (|cff......|r) dropped.
   // ElvUI and its plugins only give localised categories; the site shows the English one.
   const category = (fields.Category ?? fields['Category-enUS'])?.replace(/\|c[0-9a-f]{8}|\|r/gi, '').trim() || null;
-  // Each dependency is a chip; one of our own projects links to its page here.
-  const chip = (dep) => ({ label: dep, page: own.has(dep) ? dep : undefined });
+  // One of our own projects links to its page here.
+  const addon = (dep) => ({ label: dep, page: own.has(dep) ? dep : undefined });
   return {
     clients: CLIENT_ORDER.filter((c) => clients.has(c)), icon, links, integrations, category,
-    requires: [...required].map(chip),
-    optional: [...optional].filter((d) => !required.has(d) && !hiddenOptional(d)).map(chip),
-    recommended: [...recommended].map(chip),
+    requires: [...required].map(addon),
+    optional: [...optional].filter((d) => !required.has(d) && !hiddenOptional(d)).map(addon),
+    recommended: [...recommended].map(addon),
   };
 }
 
@@ -260,6 +266,10 @@ async function buildPage(page) {
   console.log(`${page.path}: page`);
 }
 
+/** The addons of the box, one of ours with the icon its own toc names. */
+const withIcons = (addons) =>
+  Promise.all(addons.map(async (a) => (a.page ? { ...a, icon: await fetchIcon((await readTocs(a.page)).icon ?? site.icons?.[a.page]) } : a)));
+
 async function buildRepo(name, section, group) {
   const repo = await api(`/repos/${owner}/${name}`);
   if (!repo) {
@@ -271,7 +281,7 @@ async function buildRepo(name, section, group) {
     api(`/repos/${owner}/${name}/readme`, 'application/vnd.github.html+json'),
     api(`/repos/${owner}/${name}/contents/CHANGELOG.md`, 'application/vnd.github.html+json'),
     api(`/repos/${owner}/${name}/releases?per_page=1`),
-    readTocs(name, branch),
+    readTocs(name),
     readLibraries(name, branch),
     listDocs(name, branch),
   ]);
@@ -294,9 +304,9 @@ async function buildRepo(name, section, group) {
     integrations: toc.integrations,
     category: toc.category,
     libraries,
-    requires: toc.requires,
-    optional: toc.optional,
-    recommended: toc.recommended,
+    requires: await withIcons(toc.requires),
+    optional: await withIcons(toc.optional),
+    recommended: await withIcons(toc.recommended),
     // A page per module, and the rest of docs/. Deeper folders (a generated API) are
     // reached through the links in the pages themselves.
     modules: docs.filter((d) => /^docs\/modules\/[^/]+$/.test(d.file)),
