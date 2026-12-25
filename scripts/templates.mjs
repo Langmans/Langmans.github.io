@@ -7,6 +7,11 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 const MARKDOWN_CSS ='https://cdn.jsdelivr.net/npm/github-markdown-css@5/github-markdown-light.min.css';
+// Under every page: whose the game is, and what a visit gives away.
+const NOTICE = `
+<p>Made by a player, not affiliated with or endorsed by Blizzard Entertainment. World of Warcraft and its names, logos and icons belong to Blizzard Entertainment, Inc.; other addons and their names to their makers. The addons come as they are, without warranty.</p>
+<p>This site has no ads and does not track you. If you pick a look, or the table instead of the book, your browser remembers that for next time (in local storage, much like a cookie); it is not sent anywhere. GitHub hosts it, and fonts, styles and some pictures come from Google Fonts, jsDelivr, Shields.io and GitHub, which see your IP address as any site does.</p>`;
+
 const FONTS = 'https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Overpass:wght@400;700&family=PT+Sans:ital,wght@0,400;0,700;1,400&family=PT+Sans+Narrow:wght@400;700&display=swap';
 const FALLBACK_ICON = 'icons/inv_misc_questionmark.jpg';
 
@@ -143,7 +148,7 @@ ${dropFirstH1(html)}
     </div>
   </article>
 </div>
-<footer class="foot">Built ${built}.</footer>
+<footer class="foot">Built ${built}.${NOTICE}</footer>
 ${SPY}
 </body>
 </html>
@@ -335,7 +340,7 @@ ${ledger(base, section, solo)}
 ${tabs}
   </nav>`}
 </div>
-<footer class="foot">Built ${built} from the READMEs on <a href="https://github.com/${site.owner}">github.com/${escapeHtml(site.owner)}</a>.</footer>
+<footer class="foot">Built ${built} from the READMEs on <a href="https://github.com/${site.owner}">github.com/${escapeHtml(site.owner)}</a>.${NOTICE}</footer>
 ${SPY}
 ${VIEWS}
 </body>
@@ -372,7 +377,7 @@ ${dropFirstH1(changelog)}
     </div>
   </article>
 </div>
-<footer class="foot">From the changelog of <a href="${info.url}">${escapeHtml(site.owner)}/${escapeHtml(info.name)}</a>, built ${built}.</footer>
+<footer class="foot">From the changelog of <a href="${info.url}">${escapeHtml(site.owner)}/${escapeHtml(info.name)}</a>, built ${built}.${NOTICE}</footer>
 ${SPY}
 </body>
 </html>
@@ -412,7 +417,7 @@ ${tabbed(doc.html)}
     </div>
   </article>
 </div>
-<footer class="foot">From <a href="${info.url}">${escapeHtml(site.owner)}/${escapeHtml(info.name)}</a>, built ${built}.</footer>
+<footer class="foot">From <a href="${info.url}">${escapeHtml(site.owner)}/${escapeHtml(info.name)}</a>, built ${built}.${NOTICE}</footer>
 ${SPY}
 ${LIGHTBOX}
 </body>
@@ -495,7 +500,7 @@ ${body}
     </div>
   </article>
 </div>
-<footer class="foot">From the README of <a href="${info.url}">${escapeHtml(site.owner)}/${escapeHtml(info.name)}</a>, built ${built}.</footer>
+<footer class="foot">From the README of <a href="${info.url}">${escapeHtml(site.owner)}/${escapeHtml(info.name)}</a>, built ${built}.${NOTICE}</footer>
 ${SPY}
 ${LIGHTBOX}
 </body>
@@ -515,12 +520,12 @@ const VIEWS = `<script>
     table.hidden = view !== 'table';
     document.querySelector('.book').dataset.view = view;
     views.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === view));
-    try { localStorage.setItem('view', view); } catch {}
   };
   views.hidden = false;
   views.addEventListener('click', (e) => {
     const view = e.target.closest('button')?.dataset.view;
     if (!view) return;
+    try { localStorage.setItem('view', view); } catch {}
     document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches
       ? document.startViewTransition(() => show(view)) : show(view);
   });
