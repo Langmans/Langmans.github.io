@@ -12,6 +12,7 @@ there, fetches from GitHub:
 |---|---|
 | The page body | `README.md`, already rendered to HTML by the GitHub API |
 | Images | relative images in the README, copied next to the page |
+| Look | `assets/skins.css`: the site as ElvUI or EllesmereUI, chosen in the top bar and kept in the browser; parchment is the site's own |
 | Logo per client | `assets/clients/<client>.webp`, 72 pixels high, from the game's own art |
 | Icon | `## IconTexture: Interface\Icons\<Name>` in the .toc, fetched from Blizzard's icon renderer; `sites.json` → `icons` for a repo whose toc names none the site can show. It is also the page's favicon; the index pages use `sites.json` → `icon` |
 | Clients | the `## Interface:` numbers of every .toc in the repo root |

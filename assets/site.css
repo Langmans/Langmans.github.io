@@ -85,6 +85,20 @@ a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 
   border-color: var(--gold-hi) var(--gold-lo) var(--gold-lo) var(--gold-hi);
 }
 
+/* The choice of a look (skins.css); without scripts it stays away. */
+.skin-choice { display: flex; align-items: center; gap: .5rem; font: .9rem/1 var(--ui); color: var(--parchment-edge); }
+
+.skin-choice[hidden] { display: none; }
+
+.skin-choice select {
+  font: inherit;
+  color: var(--gold-hi);
+  background: var(--leather-hi);
+  border: 1px solid var(--gold-lo);
+  border-radius: 4px;
+  padding: .4rem .5rem;
+}
+
 /* ---------- the book: a leaf and the tabs on its edge ---------- */
 
 .book {

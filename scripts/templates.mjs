@@ -7,7 +7,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 const MARKDOWN_CSS ='https://cdn.jsdelivr.net/npm/github-markdown-css@5/github-markdown-light.min.css';
-const FONTS = 'https://fonts.googleapis.com/css2?family=Marcellus+SC&display=swap';
+const FONTS = 'https://fonts.googleapis.com/css2?family=Marcellus+SC&family=Overpass:wght@400;700&family=PT+Sans:ital,wght@0,400;0,700;1,400&family=PT+Sans+Narrow:wght@400;700&display=swap';
 const FALLBACK_ICON = 'icons/inv_misc_questionmark.jpg';
 
 export const escapeHtml = (s) =>
@@ -20,7 +20,10 @@ const built = new Date().toISOString().slice(0, 10);
 
 // The stylesheet's link carries a hash of its content, so a browser fetches it again
 // after every change instead of styling new markup with a cached old copy.
-const cssVersion = createHash('sha256').update(readFileSync(new URL('../assets/site.css', import.meta.url))).digest('hex').slice(0, 10);
+const versioned = (file) => `assets/${file}?v=${createHash('sha256').update(readFileSync(new URL(`../assets/${file}`, import.meta.url))).digest('hex').slice(0, 10)}`;
+
+/** The looks of the site: its own, and the ones of assets/skins.css. */
+const SKINS = { '': 'Parchment', elvui: 'ElvUI', ellesmere: 'EllesmereUI' };
 
 /** Clients in the order the site lists them (as build.mjs orders them). */
 const CLIENT_LIST = ['Forever', 'Classic Era', 'TBC', 'Wrath', 'Cata', 'Mists', 'Retail'];
@@ -42,7 +45,9 @@ function head({ title, description, base, icon, css = [] }) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="${FONTS}">
 ${css.map((href) => `<link rel="stylesheet" href="${href}">`).join('\n')}
-<link rel="stylesheet" href="${base}assets/site.css?v=${cssVersion}">
+<link rel="stylesheet" href="${base}${versioned('site.css')}">
+<link rel="stylesheet" href="${base}${versioned('skins.css')}">
+<script>try { const skin = localStorage.getItem('skin'); if (skin) document.documentElement.dataset.skin = skin; } catch {}</script>
 </head>`;
 }
 
@@ -54,7 +59,21 @@ function topBar(site, sections, current, base) {
   return `<header class="topbar">
   <a class="brand" href="${base}">${escapeHtml(site.title)}</a>
   <nav class="books" aria-label="Books">${books}${pages ? `<span class="sep" aria-hidden="true"></span>${pages}` : ''}</nav>
-</header>`;
+  <label class="skin-choice" hidden>Look
+    <select>${Object.entries(SKINS).map(([key, name]) => `<option value="${key}">${name}</option>`).join('')}</select>
+  </label>
+</header>
+<script>
+(() => {
+  const choice = document.querySelector('.skin-choice'), select = choice.querySelector('select'), root = document.documentElement;
+  choice.hidden = false;
+  select.value = root.dataset.skin ?? '';
+  select.addEventListener('change', () => {
+    if (select.value) root.dataset.skin = select.value; else delete root.dataset.skin;
+    try { localStorage.setItem('skin', select.value); } catch {}
+  });
+})();
+</script>`;
 }
 
 /**

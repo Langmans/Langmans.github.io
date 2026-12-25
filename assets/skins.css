@@ -1,0 +1,221 @@
+/* The site in the look of a UI replacement, chosen in the top bar: <html data-skin="elvui | ellesmere">.
+   Without a skin site.css stands alone. What both share comes first: flat dark panels with thin
+   borders, no leather, parchment or glow. Colours are the ones each UI starts out with. */
+
+:root[data-skin="elvui"] {
+  --ground: #24282e;
+  --panel: #0f0f0f;                       /* backdropfadecolor */
+  --field: #1a1a1a;                       /* backdropcolor */
+  --line: #000;                           /* bordercolor */
+  --hair: #2b2b2b;
+  --accent: #1784d1;                      /* valuecolor */
+  --accent-text: #4aa8ec;
+  --title: #ffd100;
+  --ink: #f0f0f0;
+  --ink-soft: #c4c4c4;
+  --ink-faint: #999;
+  --round: 0;
+  --display: "PT Sans Narrow", "Arial Narrow", sans-serif;
+  --reading: "PT Sans", system-ui, sans-serif;
+  --ui: "PT Sans", system-ui, sans-serif;
+}
+
+:root[data-skin="ellesmere"] {
+  --ground: #070605;
+  --panel: #120f0c;                       /* PANEL_BG */
+  --field: #1a1816;                       /* DD_BG */
+  --line: rgba(255, 255, 255, .13);
+  --hair: rgba(255, 255, 255, .08);
+  --accent: #0cd29d;
+  --accent-text: #0cd29d;
+  --title: #fff;
+  --ink: #fff;
+  --ink-soft: rgba(255, 255, 255, .72);
+  --ink-faint: rgba(255, 255, 255, .56);
+  --round: 0;
+  --display: "Overpass", "Segoe UI", sans-serif;
+  --reading: "Overpass", "Segoe UI", sans-serif;
+  --ui: "Overpass", "Segoe UI", sans-serif;
+}
+
+:root[data-skin] {
+  --leather: var(--ground);
+  --leather-hi: var(--field);
+  --parchment: var(--panel);
+  --parchment-edge: var(--ink-soft);
+  --rule: var(--hair);
+  --gold: var(--accent);
+  --gold-hi: var(--accent-text);
+  --gold-lo: var(--line);
+  --link: var(--accent-text);
+  --yellow: var(--accent-text);
+  color-scheme: dark;
+  scrollbar-color: var(--accent) var(--panel);
+}
+
+[data-skin="ellesmere"] body {
+  background: radial-gradient(70rem 34rem at 50% -8rem, rgba(12, 210, 157, .13), transparent) no-repeat var(--ground);
+}
+
+[data-skin] ::selection { background: var(--accent); color: #fff; }
+
+/* ---------- top bar ---------- */
+
+[data-skin] .brand { color: var(--ink); font-weight: 700; text-shadow: none; }
+
+[data-skin] .books a { font-size: 1.05rem; border-radius: var(--round); color: var(--ink-soft); }
+
+[data-skin] .books a:hover { color: var(--accent-text); border-color: transparent; }
+
+[data-skin="elvui"] .books a { background: var(--panel); border-color: var(--line); }
+
+[data-skin="elvui"] .books a:hover { border-color: var(--accent); }
+
+[data-skin="elvui"] .books a[aria-current] { color: #fff; background: var(--accent); border-color: var(--line); }
+
+[data-skin="ellesmere"] .books a[aria-current] { color: #fff; background: none; border-color: transparent; box-shadow: inset 0 -2px var(--accent); }
+
+[data-skin] .books .sep { background: var(--hair); }
+
+/* ---------- panels ---------- */
+
+[data-skin] :is(.leaf, .spread), [data-skin] .book[data-view="table"] .spread {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  box-shadow: none;
+}
+
+[data-skin="elvui"] .leaf { box-shadow: 0 0 0 1px #2f2f2f, 0 0 0 2px #000; }
+
+[data-skin="ellesmere"] :is(.leaf, .book[data-view="table"] .spread) { border-top: 2px solid var(--accent); }
+
+[data-skin] .tabs a { background: var(--panel); border: 1px solid var(--line); border-radius: var(--round); box-shadow: none; }
+
+[data-skin] .tabs a[aria-current] { background: var(--field); border-color: var(--accent); }
+
+[data-skin] :is(.leaf-head h1, .chapter > h2, .entry-head h1) { font-weight: 700; }
+
+/* Icons lose their rim, as both UIs cut it off. */
+[data-skin] .icon { border: 1px solid #000; border-radius: var(--round); box-shadow: 0 0 0 1px var(--hair); overflow: hidden; }
+
+[data-skin] .icon img { scale: 1.16; }
+
+[data-skin] .spell:hover .icon, [data-skin] .spell:has(a:focus-visible) .icon, [data-skin] .ledger-name:hover .icon {
+  box-shadow: 0 0 0 1px var(--accent);
+  filter: none;
+}
+
+[data-skin] .spell :is(h2, h3) { font-weight: 700; font-size: 1.25rem; }
+
+[data-skin] .spell:hover :is(h2, h3) a:not(.tag), [data-skin] .ledger-name:hover { color: var(--accent-text); }
+
+[data-skin] .tag {
+  color: var(--accent-text);
+  background: var(--field);
+  border-color: var(--line);
+  border-radius: var(--round);
+}
+
+[data-skin] a.tag:hover { color: #fff; border-color: var(--accent); }
+
+/* ---------- buttons and fields ---------- */
+
+[data-skin] .btn {
+  color: var(--ink);
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-radius: var(--round);
+  box-shadow: none;
+  text-shadow: none;
+  font-weight: 700;
+}
+
+[data-skin] .btn:hover { color: var(--accent-text); border-color: var(--accent); filter: none; box-shadow: none; }
+
+[data-skin] .btn-icon { filter: none; }
+
+[data-skin] .views { border-radius: var(--round); }
+
+[data-skin] .views button:hover { background: var(--field); color: var(--accent-text); }
+
+[data-skin="elvui"] .views button[aria-pressed="true"] { color: #fff; background: var(--accent); }
+
+[data-skin="ellesmere"] .views button[aria-pressed="true"] { color: #06231b; background: var(--accent); font-weight: 700; }
+
+[data-skin] :is(.ledger-filters input, .ledger-filters select, .skin-choice select) {
+  color: var(--ink);
+  background: var(--field);
+  border-color: var(--line);
+  border-radius: var(--round);
+}
+
+[data-skin] .ledger-filters :is(input, select):hover { border-color: var(--accent); }
+
+[data-skin] .ledger-filters label { font-size: .9rem; }
+
+/* ---------- a project's page ---------- */
+
+[data-skin] :is(.inspiration, .markdown-body .markdown-alert) {
+  background: var(--field);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+}
+
+[data-skin] :is(.inspiration p, .markdown-body .markdown-alert > p) { font-style: normal; }
+
+[data-skin] .inspiration h2, [data-skin] .markdown-body .markdown-alert-title { font-size: .95rem; font-weight: 700; }
+
+[data-skin] :is(.inspiration h2, .markdown-alert-title, .info-pages li, .toc a[aria-current])::before { rotate: none; transform: none; }
+
+[data-skin] .project-info { background: var(--field); border-color: var(--line); border-radius: var(--round); }
+
+[data-skin] .project-details::after { height: 1px; background: var(--hair); }
+
+[data-skin] a.addon { background: var(--panel); color: var(--accent-text); border-color: var(--line); border-radius: var(--round); }
+
+[data-skin] a.addon:hover { border-color: var(--accent); }
+
+[data-skin] .toc a:hover, [data-skin] .toc a:is([aria-current], .open) { color: var(--accent-text); }
+
+[data-skin] .readme .markdown-body {
+  --bgColor-muted: var(--field);
+  --bgColor-neutral-muted: var(--field);
+  --borderColor-muted: var(--hair);
+}
+
+[data-skin] .readme .markdown-body .markdown-heading :is(h2, h3), [data-skin] .readme .markdown-body summary { font-weight: 700; }
+
+[data-skin] .readme .markdown-body :not(pre) > code { background: var(--field); box-shadow: 0 0 0 1px var(--hair); }
+
+[data-skin] .readme .markdown-body :is(pre, .highlight pre) { background: #080808; border-color: var(--line); border-radius: var(--round); box-shadow: 0 0 0 1px var(--hair); }
+
+[data-skin] .readme .markdown-body img { border-radius: var(--round); }
+
+/* ---------- tables ---------- */
+
+[data-skin] :is(.readme .markdown-body table, .ledger) { border: 1px solid var(--line); border-top: 2px solid var(--accent); }
+
+[data-skin] :is(.readme .markdown-body table, .ledger) th { background: var(--field); border-bottom-color: var(--line); font-weight: 700; }
+
+[data-skin] :is(.readme .markdown-body table, .ledger) tbody tr:nth-child(2n) { background: rgba(255, 255, 255, .035); }
+
+[data-skin] :is(.readme .markdown-body table, .ledger) td { border-bottom-color: var(--hair); }
+
+[data-skin] .ledger tbody tr:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+
+[data-skin] .ledger-name { font-weight: 700; }
+
+/* ---------- the rest ---------- */
+
+[data-skin] .lightbox { border-color: var(--line); border-radius: var(--round); }
+
+[data-skin] .lightbox::backdrop { background: rgba(0, 0, 0, .8); }
+
+[data-skin] .lightbox-close { background: var(--field); border-color: var(--line); border-radius: var(--round); }
+
+[data-skin] .foot { color: var(--ink-faint); }
+
+@media (max-width: 60rem) {
+  [data-skin] .toc { border-color: var(--line); border-radius: var(--round); box-shadow: none; }
+}
