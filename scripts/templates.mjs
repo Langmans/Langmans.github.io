@@ -74,6 +74,30 @@ ${[{ level: 2, id: 'top', text: first }, ...headings].map((h) => `      <li clas
 </aside>`;
 }
 
+/**
+ * The menu beside a page under docs/: the project's modules and pages, with the open one's
+ * own headings below it. A page that is in neither list comes first.
+ */
+function docMenu(up, info, doc) {
+  const own = [
+    `      <li><a class="open" href="#top">${escapeHtml(doc.title)}</a></li>`,
+    ...doc.headings.map((h) => `      <li class="l3"><a href="#${escapeHtml(h.id)}">${escapeHtml(h.text)}</a></li>`),
+  ].join('\n');
+  const listed = [info.modules, info.docs].some((docs) => docs?.includes(doc));
+  const group = (label, docs) => docs?.length ? [
+    `      <li class="group">${label}</li>`,
+    ...docs.map((d) => d === doc ? own : `      <li><a href="${up}${encodeURI(d.url)}">${escapeHtml(d.title)}</a></li>`),
+  ].join('\n') : '';
+  return `<aside class="toc" aria-label="Pages about ${escapeHtml(info.name)}">
+  <details open>
+    <summary>Contents<span class="toc-now" data-top="${escapeHtml(doc.title)}"></span></summary>
+    <ol>
+${[listed ? '' : own, group('Modules', info.modules), group('Pages', info.docs)].filter(Boolean).join('\n')}
+    </ol>
+  </details>
+</aside>`;
+}
+
 const dropFirstH1 = (html) => html.replace(/<div class="markdown-heading"[^>]*><h1[\s\S]*?<\/div>/, '');
 
 /** A page of the site's own, such as how the addons are built. */
@@ -155,12 +179,10 @@ function chipLine(base, label, items) {
   return `<p class="libs"><span class="libs-label">${label}</span> <span class="lib-chips">${chips.join(' ')}</span></p>`;
 }
 
-/** The pages under docs/ as chips; `up` leads to the project's page, `current` is the open one. */
-function docLine(up, label, docs, current) {
+/** The pages under docs/ as chips. */
+function docLine(label, docs) {
   if (!docs?.length) return '';
-  const chips = docs.map((d) => d === current
-    ? `<span class="lib own" aria-current="page">${escapeHtml(d.title)}</span>`
-    : `<a class="lib own" href="${up}${encodeURI(d.url)}">${escapeHtml(d.title)}</a>`);
+  const chips = docs.map((d) => `<a class="lib own" href="${encodeURI(d.url)}">${escapeHtml(d.title)}</a>`);
   return `<p class="libs"><span class="libs-label">${label}</span> <span class="lib-chips">${chips.join(' ')}</span></p>`;
 }
 
@@ -319,16 +341,15 @@ ${SPY}
 `;
 }
 
-/** A markdown file under a project's docs/, with the project's other pages above it. */
+/** A markdown file under a project's docs/, with the project's other pages beside it. */
 export function docPage(site, section, info, doc) {
   const up = '../'.repeat(doc.url.split('/').length - 1);
   const base = `${up}../`;
-  const toc = contents(doc.headings);
   return `${head({ title: `${doc.title} · ${info.name} · ${site.title}`, description: `${doc.title}, a page about ${info.name}.`, base, icon: info.icon, css: [MARKDOWN_CSS] })}
 <body>
 ${topBar(site, site.sections, section, base)}
 <div class="book">
-  <article class="leaf page${toc ? '' : ' no-toc'}">
+  <article class="leaf page">
     <header class="entry-head" id="top">
       ${icon(base, info, ' big', true)}
       <div>
@@ -340,12 +361,8 @@ ${topBar(site, site.sections, section, base)}
         </nav>
       </div>
     </header>
-    ${toc}
+    ${docMenu(up, info, doc)}
     <div class="readme">
-<div class="project-details"><section class="project-info" aria-label="Pages">
-        ${docLine(up, 'Modules', info.modules, doc)}
-        ${docLine(up, 'Pages', info.docs, doc)}
-</section></div>
 ${doc.html}
     </div>
   </article>
@@ -387,8 +404,8 @@ export function repoPage(site, section, group, info, readme) {
       info.modules.length || info.docs.length || info.recommended?.length
       ? `<section class="project-info" aria-label="Project details">
         ${badges ? `<p class="badges">${badges}</p>` : ''}
-        ${docLine('', 'Modules', info.modules)}
-        ${docLine('', 'Pages', info.docs)}
+        ${docLine('Modules', info.modules)}
+        ${docLine('Pages', info.docs)}
         ${chipLine(base, 'Goes well with', info.recommended)}
         ${chipLine(base, 'Requires', info.requires)}
         ${chipLine(base, 'Optional', info.optional)}
@@ -511,13 +528,13 @@ const SPY = `<script>
   details?.querySelector('ol').addEventListener('click', (e) => {
     if (narrow && e.target.closest('a')) details.removeAttribute('open');
   });
-  const links = [...document.querySelectorAll('.tabs a, .toc a')];
+  const links = [...document.querySelectorAll('.tabs a, .toc a[href^="#"]')];
   const byId = new Map(links.map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
   const targets = [...byId.keys()].map((id) => document.getElementById(id)).filter(Boolean);
   if (!targets.length) return;
   const light = (id) => {
     links.forEach((a) => a.toggleAttribute('aria-current', a === byId.get(id)));
-    if (now) now.textContent = id === 'top' ? '' : byId.get(id)?.textContent ?? '';
+    if (now) now.textContent = id === 'top' ? now.dataset.top ?? '' : byId.get(id)?.textContent ?? '';
   };
   const io = new IntersectionObserver((seen) => {
     const top = seen.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
