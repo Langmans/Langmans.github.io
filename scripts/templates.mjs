@@ -140,10 +140,9 @@ const vt = (kind, info) => ` style="view-transition-name: ${kind}-${info.name.to
 const icon = (base, info, size = '', shared = false) =>
   `<span class="icon${size}"${shared ? vt('icon', info) : ''}><img src="${base}${info.icon ?? FALLBACK_ICON}" alt="" width="56" height="56" loading="lazy"></span>`;
 
-/** The clients with the logo of their game: Forever and Retail have their own, the Classic ones share one. */
-const CLIENT_LOGO = { Forever: 'forever', Retail: 'retail' };
+/** The clients, each with the logo of its game: assets/clients/<name>.webp. */
 const clients = (base, info) => info.clients.map((name) =>
-  `<span class="client"><img src="${base}assets/clients/${CLIENT_LOGO[name] ?? 'classic'}.webp" alt="" width="16" height="16" loading="lazy">${escapeHtml(name)}</span>`).join(' ');
+  `<span class="client"><img src="${base}assets/clients/${name.toLowerCase().replace(' ', '-')}.webp" alt="" height="20" loading="lazy">${escapeHtml(name)}</span>`).join(' ');
 
 /** Clients, release and date, the line under a name where the spellbook shows a spell's rank. */
 function rank(base, info, withDate = false) {
