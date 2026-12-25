@@ -155,6 +155,15 @@ function chipLine(base, label, items) {
   return `<p class="libs"><span class="libs-label">${label}</span> <span class="lib-chips">${chips.join(' ')}</span></p>`;
 }
 
+/** The pages under docs/ as chips; `up` leads to the project's page, `current` is the open one. */
+function docLine(up, label, docs, current) {
+  if (!docs?.length) return '';
+  const chips = docs.map((d) => d === current
+    ? `<span class="lib own" aria-current="page">${escapeHtml(d.title)}</span>`
+    : `<a class="lib own" href="${up}${encodeURI(d.url)}">${escapeHtml(d.title)}</a>`);
+  return `<p class="libs"><span class="libs-label">${label}</span> <span class="lib-chips">${chips.join(' ')}</span></p>`;
+}
+
 /** An entry's name is an h3 under a chapter title, or an h2 in a book without chapters. */
 function entry(base, section, info, h = 'h3') {
   return `<article class="spell">
@@ -310,6 +319,45 @@ ${SPY}
 `;
 }
 
+/** A markdown file under a project's docs/, with the project's other pages above it. */
+export function docPage(site, section, info, doc) {
+  const up = '../'.repeat(doc.url.split('/').length - 1);
+  const base = `${up}../`;
+  const toc = contents(doc.headings);
+  return `${head({ title: `${doc.title} · ${info.name} · ${site.title}`, description: `${doc.title}, a page about ${info.name}.`, base, icon: info.icon, css: [MARKDOWN_CSS] })}
+<body>
+${topBar(site, site.sections, section, base)}
+<div class="book">
+  <article class="leaf page${toc ? '' : ' no-toc'}">
+    <header class="entry-head" id="top">
+      ${icon(base, info, ' big', true)}
+      <div>
+        <h1><span class="name"${vt('name', info)}>${wrapName(info.name)}</span></h1>
+        <p class="desc">${escapeHtml(doc.title)}</p>
+        <nav class="buttons" aria-label="Links">
+          <a class="btn" href="${up}">README</a>
+          <a class="btn" href="${info.url}/blob/HEAD/${encodeURI(doc.file)}">${BUTTON_ICONS.GitHub}${escapeHtml(doc.file)}</a>
+        </nav>
+      </div>
+    </header>
+    ${toc}
+    <div class="readme">
+<div class="project-details"><section class="project-info" aria-label="Pages">
+        ${docLine(up, 'Modules', info.modules, doc)}
+        ${docLine(up, 'Pages', info.docs, doc)}
+</section></div>
+${doc.html}
+    </div>
+  </article>
+</div>
+<footer class="foot">From <a href="${info.url}">${escapeHtml(site.owner)}/${escapeHtml(info.name)}</a>, built ${built}.</footer>
+${SPY}
+${LIGHTBOX}
+</body>
+</html>
+`;
+}
+
 export function repoPage(site, section, group, info, readme) {
   const base = '../';
   // The page header already carries the name; drop the README's own first h1.
@@ -335,9 +383,13 @@ export function repoPage(site, section, group, info, readme) {
   // top-level blocks of the README: after the first paragraph with an image if it
   // comes before the first h2, else just before that h2.
   const details = [
-    badges || info.requires?.length || info.optional?.length || info.libraries.length
+    badges || info.requires?.length || info.optional?.length || info.libraries.length ||
+      info.modules.length || info.docs.length || info.recommended?.length
       ? `<section class="project-info" aria-label="Project details">
         ${badges ? `<p class="badges">${badges}</p>` : ''}
+        ${docLine('', 'Modules', info.modules)}
+        ${docLine('', 'Pages', info.docs)}
+        ${chipLine(base, 'Goes well with', info.recommended)}
         ${chipLine(base, 'Requires', info.requires)}
         ${chipLine(base, 'Optional', info.optional)}
         ${chipLine(base, 'Libraries', info.libraries)}

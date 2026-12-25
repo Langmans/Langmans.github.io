@@ -3,7 +3,8 @@
 // Each README comes from the GitHub API already rendered to HTML, so it looks the
 // way GitHub shows it. Images the README links relatively (media/x.svg) are
 // copied next to the page, at the same relative path, so their src keeps working;
-// other relative links (LICENSE, docs/usage.md) point back into the repo on GitHub.
+// links to a page under docs/ go to that page here, other relative links (LICENSE)
+// point back into the repo on GitHub.
 //
 // Run: GITHUB_TOKEN=... node scripts/build.mjs   (unauthenticated: 60 requests/hour, too few)
 
@@ -66,6 +67,7 @@ async function readTocs(name, branch) {
   const clients = new Set();
   const required = new Set();
   const optional = new Set();
+  const recommended = new Set();
   for (const entry of listing.filter((e) => e.type === 'file' && e.name.endsWith('.toc'))) {
     const text = await (await fetch(entry.download_url)).text();
     for (const [, key, value] of text.matchAll(/^##\s*([\w-]+)\s*:\s*(.+?)\s*$/gm)) {
@@ -74,6 +76,7 @@ async function readTocs(name, branch) {
       if (key === 'Interface') value.split(/[,\s]+/).map(clientOf).forEach((c) => c && clients.add(c));
       else if (/^OptionalDeps$/i.test(key)) list().forEach((d) => optional.add(d));
       else if (/^(Dependencies|RequiredDeps|Dep\w*)$/i.test(key)) list().forEach((d) => required.add(d));
+      else if (/^X-Recommended-Addons$/i.test(key)) list().forEach((d) => recommended.add(d));
       else fields[key] ??= value;
     }
   }
@@ -96,6 +99,7 @@ async function readTocs(name, branch) {
     clients: CLIENT_ORDER.filter((c) => clients.has(c)), icon, links, integrations, category,
     requires: [...required].map(chip),
     optional: [...optional].filter((d) => !required.has(d) && !hiddenOptional(d)).map(chip),
+    recommended: [...recommended].map(chip),
   };
 }
 
@@ -158,6 +162,64 @@ function repoPath(url) {
   return clean.startsWith('..') || clean === '.' ? null : clean;
 }
 
+/** Where a markdown file under docs/ has its page, seen from the project's page: docs/01-layout/. */
+const docUrl = (file) => `${file.replace(/\.md$/i, '')}/`;
+const isDoc = (file) => /^docs\/.+\.md$/i.test(file);
+
+/**
+ * Makes a rendered markdown file of a repo work on this site. `file` is its path in the
+ * repo, `docs` the files under docs/ that have a page here. Images are copied next to the
+ * project's page at their repo path; `copied` holds those that already were.
+ */
+async function localize(html, { name, branch, file, docs, copied }) {
+  // The page's way back to the project's page, and the folder relative links start from.
+  const up = isDoc(file) ? '../'.repeat(docUrl(file).split('/').length - 1) : '';
+  const folder = path.posix.dirname(file);
+  const inRepo = (url) => repoPath(url.startsWith('/') ? url : `${folder}/${url}`);
+  for (const [, src] of html.matchAll(/<img[^>]*\ssrc="([^"]+)"/g)) {
+    const image = isRepoRelative(src) && inRepo(src);
+    if (!image) continue;
+    if (!copied.has(image)) {
+      copied.set(image, download(`https://raw.githubusercontent.com/${owner}/${name}/${branch}/${encodeURI(image)}`, path.join(out, name, image)));
+    }
+    await copied.get(image);
+  }
+  html = html.replace(/(<img[^>]*\ssrc=")([^"]+)"/g, (m, pre, src) =>
+    isRepoRelative(src) && copied.has(inRepo(src)) ? `${pre}${up}${inRepo(src)}"` : m);
+
+  const blob = `https://github.com/${owner}/${name}/blob/${branch}/`;
+  html = html.replace(/(<a[^>]*\shref=")([^"]+)"/g, (m, pre, href) => {
+    const target = href.startsWith(blob) ? repoPath(href.slice(blob.length)) : isRepoRelative(href) ? inRepo(href) : null;
+    if (!target) return m;
+    const hash = href.includes('#') ? href.slice(href.indexOf('#')) : '';
+    if (copied.has(target)) return `${pre}${up}${target}"`;
+    if (docs.has(target)) return `${pre}${up}${docUrl(target)}${hash}"`;
+    if (target === 'README.md' && up) return `${pre}${up}${hash}"`;
+    return `${pre}${blob}${encodeURI(target)}${hash}"`;
+  });
+
+  // GitHub prefixes heading and footnote ids with user-content- and fixes the
+  // links up with its own script; drop the prefix so plain #anchors work.
+  return html.replace(/(id|href)="(#?)user-content-/g, '$1="$2');
+}
+
+/** The markdown files under a repo's docs/, in the order of their names. */
+async function listDocs(name, branch) {
+  const tree = await api(`/repos/${owner}/${name}/git/trees/${branch}?recursive=1`);
+  return (tree?.tree ?? []).filter((e) => e.type === 'blob' && isDoc(e.path)).map((e) => e.path).sort();
+}
+
+/** Renders the files under docs/; each has its path, title (its own h1), HTML and headings. */
+async function renderDocs(name, branch, files, copied) {
+  const docs = new Set(files);
+  return Promise.all(files.map(async (file) => {
+    const raw = await api(`/repos/${owner}/${name}/contents/${encodeURI(file)}?ref=${branch}`, 'application/vnd.github.html+json');
+    const html = await localize(raw, { name, branch, file, docs, copied });
+    const title = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1].replace(/<[^>]+>/g, '').trim();
+    return { file, url: docUrl(file), title: title || path.posix.basename(file, '.md'), html, headings: headingsOf(html) };
+  }));
+}
+
 async function download(url, file) {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${url}: ${res.status}`);
@@ -205,40 +267,20 @@ async function buildRepo(name, section, group) {
     return null;
   }
   const branch = repo.default_branch;
-  const [readme, changelog, releases, toc, libraries] = await Promise.all([
+  const [readme, changelog, releases, toc, libraries, docFiles] = await Promise.all([
     api(`/repos/${owner}/${name}/readme`, 'application/vnd.github.html+json'),
     api(`/repos/${owner}/${name}/contents/CHANGELOG.md`, 'application/vnd.github.html+json'),
     api(`/repos/${owner}/${name}/releases?per_page=1`),
     readTocs(name, branch),
     readLibraries(name, branch),
+    listDocs(name, branch),
   ]);
   const dir = path.join(out, name);
-  let html = readme ?? `<article class="markdown-body"><h1>${escapeHtml(name)}</h1><p>${escapeHtml(repo.description)}</p></article>`;
-
-  // Relative images: copy into the page's folder so the src stays as it is.
-  const assets = new Set();
-  for (const [, src] of html.matchAll(/<img[^>]*\ssrc="([^"]+)"/g)) {
-    const file = isRepoRelative(src) && repoPath(src);
-    if (!file || assets.has(file)) continue;
-    await download(`https://raw.githubusercontent.com/${owner}/${name}/${branch}/${encodeURI(file)}`, path.join(dir, file));
-    assets.add(file);
-  }
-  html = html.replace(/(<img[^>]*\ssrc=")([^"]+)"/g, (m, pre, src) =>
-    isRepoRelative(src) && assets.has(repoPath(src)) ? `${pre}${repoPath(src)}"` : m);
-
-  // Other relative links go to the file on GitHub; ones to a copied image stay here.
-  html = html.replace(/(<a[^>]*\shref=")([^"]+)"/g, (m, pre, href) => {
-    if (!isRepoRelative(href)) return m;
-    const file = repoPath(href);
-    if (!file) return m;
-    if (assets.has(file)) return `${pre}${file}"`;
-    const hash = href.includes('#') ? href.slice(href.indexOf('#')) : '';
-    return `${pre}https://github.com/${owner}/${name}/blob/${branch}/${encodeURI(file)}${hash}"`;
-  });
-
-  // GitHub prefixes heading and footnote ids with user-content- and fixes the
-  // links up with its own script; drop the prefix so plain #anchors work.
-  html = html.replace(/(id|href)="(#?)user-content-/g, '$1="$2');
+  const copied = new Map();
+  const html = await localize(
+    readme ?? `<article class="markdown-body"><h1>${escapeHtml(name)}</h1><p>${escapeHtml(repo.description)}</p></article>`,
+    { name, branch, file: 'README.md', docs: new Set(docFiles), copied });
+  const docs = await renderDocs(name, branch, docFiles, copied);
 
   const headings = headingsOf(html);
 
@@ -254,6 +296,11 @@ async function buildRepo(name, section, group) {
     libraries,
     requires: toc.requires,
     optional: toc.optional,
+    recommended: toc.recommended,
+    // A page per module, and the rest of docs/. Deeper folders (a generated API) are
+    // reached through the links in the pages themselves.
+    modules: docs.filter((d) => /^docs\/modules\/[^/]+$/.test(d.file)),
+    docs: docs.filter((d) => /^docs\/[^/]+$/.test(d.file)),
     // sites.json `icons` gives a game icon to a repo whose toc names none, or one the
     // site cannot show (an addon's own .tga); a repo's own IconTexture is preferred.
     icon: await fetchIcon(toc.icon ?? site.icons?.[name] ?? 'inv_misc_questionmark'),
@@ -273,7 +320,11 @@ async function buildRepo(name, section, group) {
     await mkdir(path.join(dir, 'changes'), { recursive: true });
     await writeFile(path.join(dir, 'changes', 'index.html'), templates.changesPage(site, section, info, changes, headingsOf(changes)));
   }
-  console.log(`${name}: ${assets.size} image(s)${info.release ? `, ${info.release}` : ''}`);
+  for (const doc of docs) {
+    await mkdir(path.join(dir, doc.url), { recursive: true });
+    await writeFile(path.join(dir, doc.url, 'index.html'), templates.docPage(site, section, info, doc));
+  }
+  console.log(`${name}: ${copied.size} image(s), ${docs.length} doc page(s)${info.release ? `, ${info.release}` : ''}`);
   return info;
 }
 
