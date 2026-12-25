@@ -235,6 +235,10 @@ a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 
   letter-spacing: .01em;
 }
 
+.client { display: inline-block; margin-right: .45rem; white-space: nowrap; }
+
+.client img { width: 1rem; height: 1rem; margin-right: .3rem; vertical-align: -.2em; }
+
 .tag {
   display: inline-block;
   margin-left: .5rem;

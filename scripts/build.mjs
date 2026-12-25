@@ -8,7 +8,7 @@
 //
 // Run: GITHUB_TOKEN=... node scripts/build.mjs   (unauthenticated: 60 requests/hour, too few)
 
-import { mkdir, readFile, rm, writeFile, copyFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -20,7 +20,7 @@ const token = process.env.GITHUB_TOKEN;
 
 /** GET from the GitHub API; null on 404, text for HTML, parsed JSON otherwise. */
 async function api(endpoint, accept = 'application/vnd.github+json') {
-  const res = await fetch(`https://api.github.com${endpoint}`, {
+  const res = await fetchAgain(`https://api.github.com${endpoint}`, {
     headers: {
       Accept: accept,
       'X-GitHub-Api-Version': '2022-11-28',
@@ -226,8 +226,17 @@ async function renderDocs(name, branch, files, copied) {
   }));
 }
 
+/** A fetch that asks again when the server has a hiccup (5xx), twice at most. */
+async function fetchAgain(url, options) {
+  for (let wait = 1000; ; wait *= 3) {
+    const res = await fetch(url, options);
+    if (res.status < 500 || wait > 3000) return res;
+    await new Promise((done) => setTimeout(done, wait));
+  }
+}
+
 async function download(url, file) {
-  const res = await fetch(url);
+  const res = await fetchAgain(url);
   if (!res.ok) throw new Error(`${url}: ${res.status}`);
   await mkdir(path.dirname(file), { recursive: true });
   await writeFile(file, Buffer.from(await res.arrayBuffer()));
@@ -342,7 +351,7 @@ const templates = await import('./templates.mjs');
 
 await rm(out, { recursive: true, force: true });
 await mkdir(path.join(out, 'assets'), { recursive: true });
-await copyFile(path.join(root, 'assets', 'site.css'), path.join(out, 'assets', 'site.css'));
+await cp(path.join(root, 'assets'), path.join(out, 'assets'), { recursive: true });
 await fetchIcon('inv_misc_questionmark'); // the icon of a project whose toc names none
 site.iconPath = await fetchIcon(site.icon ?? 'inv_misc_questionmark'); // favicon of the index pages
 

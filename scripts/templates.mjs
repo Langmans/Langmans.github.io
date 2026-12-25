@@ -140,10 +140,15 @@ const vt = (kind, info) => ` style="view-transition-name: ${kind}-${info.name.to
 const icon = (base, info, size = '', shared = false) =>
   `<span class="icon${size}"${shared ? vt('icon', info) : ''}><img src="${base}${info.icon ?? FALLBACK_ICON}" alt="" width="56" height="56" loading="lazy"></span>`;
 
+/** The clients with the logo of their game: Forever and Retail have their own, the Classic ones share one. */
+const CLIENT_LOGO = { Forever: 'forever', Retail: 'retail' };
+const clients = (base, info) => info.clients.map((name) =>
+  `<span class="client"><img src="${base}assets/clients/${CLIENT_LOGO[name] ?? 'classic'}.webp" alt="" width="16" height="16" loading="lazy">${escapeHtml(name)}</span>`).join(' ');
+
 /** Clients, release and date, the line under a name where the spellbook shows a spell's rank. */
-function rank(info, withDate = false) {
-  const parts = [info.clients.join(' · '), info.release, withDate && info.updated && `updated ${info.updated}`];
-  return parts.filter(Boolean).map(escapeHtml).join(' <span aria-hidden="true">/</span> ');
+function rank(base, info, withDate = false) {
+  const parts = [info.release, withDate && info.updated && `updated ${info.updated}`].filter(Boolean).map(escapeHtml);
+  return [clients(base, info), ...parts].filter(Boolean).join(' <span aria-hidden="true">/</span> ');
 }
 
 /**
@@ -208,7 +213,7 @@ function entry(base, section, info, h = 'h3') {
   <div>
     <${h}><a href="${base}${encodeURI(info.name)}/"><span class="name"${vt('name', info)}>${wrapName(info.name)}</span></a>${tags(info, section)}</${h}>
     <p>${escapeHtml(info.description)}</p>
-    ${info.clients.length || info.release ? `<p class="rank">${rank(info)}</p>` : ''}
+    ${info.clients.length || info.release ? `<p class="rank">${rank(base, info)}</p>` : ''}
   </div>
 </article>`;
 }
@@ -246,7 +251,7 @@ function ledger(base, section, solo) {
   <td data-key="${escapeHtml(info.name.toLowerCase())}"><a class="ledger-name" href="${base}${encodeURI(info.name)}/">${icon(base, info, ' small')}<span>${wrapName(info.name)}</span></a></td>
   ${solo ? '' : `<td data-key="${escapeHtml(g.title)}">${escapeHtml(g.title)}</td>`}
   ${withCategory ? `<td data-key="${escapeHtml(info.category ?? '~')}">${info.category ? escapeHtml(info.category) : '<span class="none">–</span>'}</td>` : ''}
-  <td data-key="${info.clients.length}">${escapeHtml(info.clients.join(', '))}</td>
+  <td data-key="${info.clients.length}">${clients(base, info)}</td>
   ${withTags ? `<td data-key="${escapeHtml(info.integrations.join(' '))}">${tags(info, section) || '<span class="none">–</span>'}</td>` : ''}
   <td class="nowrap" data-key="${escapeHtml(info.release ?? '')}">${escapeHtml(info.release ?? '')}</td>
   <td class="nowrap" data-key="${info.updated ?? ''}">${escapeHtml(info.updated ?? '')}</td>
@@ -459,7 +464,7 @@ ${topBar(site, sections, section, base)}
       <div>
         <h1><span class="name"${vt('name', info)}>${wrapName(info.name)}</span>${tags(info, section)}</h1>
         <p class="desc">${escapeHtml(info.description)}</p>
-        <p class="rank">${rank(info, true)}</p>
+        <p class="rank">${rank(base, info, true)}</p>
         <nav class="buttons" aria-label="Links">
           ${info.links.map((l) => `<a class="btn" href="${l.url}">${BUTTON_ICONS[l.label] ?? ''}${escapeHtml(l.label)}</a>`).join('\n          ')}
         </nav>
