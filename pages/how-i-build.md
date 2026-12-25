@@ -16,9 +16,10 @@ client's own spells, items and numbers. Which clients an addon runs on is shown 
 ### Checked by the computer, then by me
 
 Before a change goes out, a set of automatic checks runs that plays through the addon's features
-and fails loudly when something broke. Then I log in and try the change myself on each client:
-does it look right, does it do what it should, and no error pop-ups. A change isn't done until
-I've seen it working in game.
+and fails loudly when something broke. What those checks can prove is done with that. What only the
+real game can show, such as how something looks, or whether the game lets an addon do it at all, goes
+on a list, and I go through that list while playing. So something new can be up here before I have
+seen it in game. If it misbehaves, I'd like to hear about it.
 
 ### Settings where you expect them
 
@@ -47,7 +48,8 @@ question (does WoW: Forever have this?), I try it in game.
 
 New behaviour gets a test first, in [busted](https://lunarmodules.github.io/busted/), against a
 stubbed game client. The test has to fail before the code is written, and pass after. Lint, all
-tests and a coverage check run as one command, and nothing is committed while it is red.
+tests and a coverage check run as one command, and nothing is committed while it is red. Claude also
+reviews its own change before the commit and fixes what it finds.
 
 The stubs are only a guess at how the real client behaves. Where that matters, such as
 Blizzard's own frames and mixins or how an EditBox handles what you type, there are also
@@ -56,14 +58,15 @@ the game turned out to behave differently than the stubs, that difference got a 
 
 ### In-game checks
 
-Every change also gets a short checklist per client: what to look at, what should happen, and no
-Lua errors in BugSack. Debug builds take a screenshot the first time each check comes up, so I
+What the stubs can prove, the tests settle. Only what needs the real client goes on a checklist, one
+short list per client: what to look at, what should happen, and no Lua errors in BugSack. Debug builds take a screenshot the first time each check comes up, so I
 can see afterwards what the client actually did.
 
 ### Issues and commits
 
 Everything I work on is a GitHub issue, on one board for all addons. Besides Todo, In Progress
-and Done it has a column "Check in game": built, but not yet seen in game. Every commit mentions
+and Done it has a column "Check in game": built and pushed, but with something left that only the game can
+show. Every commit mentions
 its issue, and commit messages follow
 [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:` and so on), so the
 history doubles as a changelog.
@@ -83,6 +86,12 @@ history doubles as a changelog.
 Each client's AddOns folder holds a git worktree of the addon on its own local branch, so every
 client runs exactly the version that was tested for it.
 
+### Pictures
+
+Most pictures on the addon pages are drawings, not screenshots. Where it can, a script makes them from
+the addon itself: it loads the addon in the stubbed client, opens the window or the options, and draws
+what it finds. Finishing an issue includes a look at the pictures, so they keep up with the addon.
+
 ### Libraries
 
 When two addons need the same thing, it moves into a library (LibDataGrid-1.0, LibGoThere-1.0,
@@ -95,8 +104,9 @@ This site is built the same way, and its code is on GitHub:
 [Langmans/Langmans.github.io](https://github.com/Langmans/Langmans.github.io).
 
 I don't write anything twice for it. Every addon page is that addon's own README, which GitHub
-renders. The rest comes from files the addon already has: the icon, the game versions and the
-ElvUI label from its `.toc`, the libraries from its `.pkgmeta`, and the CurseForge button from
+renders. The rest comes from files the addon already has: the icon, the category,
+the game versions, the ElvUI label and the addons that go well with it from its `.toc`, the extra pages
+from its `docs` folder, the libraries from its `.pkgmeta`, and the CurseForge button from
 its CurseForge project id. A small Node script with no dependencies puts it all together, and a
 GitHub Actions workflow rebuilds the site every night, so a README change shows up the next day.
 

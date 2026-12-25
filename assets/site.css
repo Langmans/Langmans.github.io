@@ -853,7 +853,7 @@ a.addon:hover { background: var(--parchment); border-color: var(--gold-lo); }
 
 .icon.small { width: 2rem; height: 2rem; border-width: 2px; }
 
-.ledger .tag:first-child { margin-left: 0; }
+.ledger .tag { margin: 0 .5rem .2rem 0; }
 
 .ledger .none { color: var(--rule); }
 
