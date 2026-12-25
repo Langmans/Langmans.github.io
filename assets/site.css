@@ -235,14 +235,7 @@ a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 
   letter-spacing: .01em;
 }
 
-.client { display: inline-block; margin-right: .45rem; white-space: nowrap; }
-
-.client img { width: auto; height: 1.25rem; margin-right: .35rem; vertical-align: -.32em; }
-
-/* In the table each on its own line, the names under each other. */
-.ledger .client { display: flex; align-items: center; margin: 0 0 .2rem; }
-
-.ledger .client img { width: 2.4rem; object-fit: contain; }
+.client { width: auto; height: 1.6rem; margin-right: .2rem; vertical-align: middle; }
 
 .tag {
   display: inline-block;

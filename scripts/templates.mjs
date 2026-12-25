@@ -140,9 +140,9 @@ const vt = (kind, info) => ` style="view-transition-name: ${kind}-${info.name.to
 const icon = (base, info, size = '', shared = false) =>
   `<span class="icon${size}"${shared ? vt('icon', info) : ''}><img src="${base}${info.icon ?? FALLBACK_ICON}" alt="" width="56" height="56" loading="lazy"></span>`;
 
-/** The clients, each with the logo of its game: assets/clients/<name>.webp. */
+/** The clients as the logos of their games (assets/clients/<name>.webp), the name in the tooltip. */
 const clients = (base, info) => info.clients.map((name) =>
-  `<span class="client"><img src="${base}assets/clients/${name.toLowerCase().replace(' ', '-')}.webp" alt="" height="20" loading="lazy">${escapeHtml(name)}</span>`).join(' ');
+  `<img class="client" src="${base}assets/clients/${name.toLowerCase().replace(' ', '-')}.webp" alt="${escapeHtml(name)}" title="${escapeHtml(name)}" height="24">`).join(' ');
 
 /** Clients, release and date, the line under a name where the spellbook shows a spell's rank. */
 function rank(base, info, withDate = false) {
