@@ -158,11 +158,13 @@ const BUTTON_ICONS = {
   Issues: octicon('M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z'),
 };
 
-/** ElvUI / EllesmereUI labels, leaving out the one the whole book is about. */
+const INTEGRATION_SITES = { ElvUI: 'https://tukui.org/elvui', EllesmereUI: 'https://ellesmereui.com/' };
+
+/** ElvUI / EllesmereUI labels, each to its own website, leaving out the one the whole book is about. */
 const tags = (info, section) =>
   info.integrations
     .filter((t) => t !== section.integration)
-    .map((t) => `<span class="tag" title="Works with ${escapeHtml(t)}">${escapeHtml(t)}</span>`)
+    .map((t) => `<a class="tag" href="${INTEGRATION_SITES[t]}" title="Works with ${escapeHtml(t)}: to its website">${escapeHtml(t)}</a>`)
     .join('');
 
 /** Where an addon or library of the box leads: its page here, else its repo if known. */
@@ -354,6 +356,13 @@ ${SPY}
 `;
 }
 
+/** Folded parts right after each other that share a name (so one is open at a time) become tabs (.choices). */
+function tabbed(html) {
+  const part = /<details name="([^"]+)"(?:(?!<\/details>)[\s\S])*<\/details>/.source;
+  return html.replace(new RegExp(`${part}(?:\\s*<details name="\\1"(?:(?!</details>)[\\s\\S])*</details>)+`, 'g'), (tabs) =>
+    `<div class="choices" style="--choices: ${tabs.split('<details ').length - 1}">${tabs}</div>`);
+}
+
 /** A markdown file under a project's docs/, with the project's other pages beside it. */
 export function docPage(site, section, info, doc) {
   const up = '../'.repeat(doc.url.split('/').length - 1);
@@ -376,7 +385,7 @@ ${topBar(site, site.sections, section, base)}
     </header>
     ${docMenu(up, info, doc)}
     <div class="readme">
-${doc.html}
+${tabbed(doc.html)}
     </div>
   </article>
 </div>
@@ -392,6 +401,7 @@ export function repoPage(site, section, group, info, readme) {
   const base = '../';
   // The page header already carries the name; drop the README's own first h1.
   let body = dropFirstH1(readme);
+  body = tabbed(body);
   // A README's opening paragraph of badges (CI, release, coverage, clients) moves into
   // the page head, so every project shows them in the same place.
   let badges = '';
