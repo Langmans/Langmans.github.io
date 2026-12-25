@@ -170,7 +170,7 @@ a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 
 
 .leaf-head { max-width: calc(50% - var(--gutter) / 2); }
 
-.leaf-head h1, .chapter h2, .entry-head h1 {
+.leaf-head h1, .chapter > h2, .entry-head h1 {
   font-family: var(--display);
   font-weight: 400;
   color: var(--title);
@@ -185,7 +185,7 @@ a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 
 
 .chapter { scroll-margin-top: 1.5rem; }
 
-.chapter h2 {
+.chapter > h2 {
   font-size: 1.7rem;
   margin: 3rem 0 1.25rem;
   padding-bottom: .35rem;
