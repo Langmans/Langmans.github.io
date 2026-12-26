@@ -25,24 +25,54 @@
       "intro": "Addons to install and play with.",
       "groups": [
         {
-          "id": "addons",
-          "title": "Addons",
+          "id": "class",
+          "title": "For your class",
           "repos": [
-            "Huntsworn",
             "Lightsworn",
-            "BattleCry",
-            "Engage",
-            "WhatsZug",
+            "Huntsworn",
+            "EUI-PetXP"
+          ]
+        },
+        {
+          "id": "fight",
+          "title": "In a fight",
+          "repos": [
             "Soakbar",
             "Chugalug",
+            "Engage"
+          ]
+        },
+        {
+          "id": "chat",
+          "title": "Chat",
+          "repos": [
+            "WhatsZug",
+            "BattleCry"
+          ]
+        },
+        {
+          "id": "loot",
+          "title": "Loot and bags",
+          "repos": [
             "Spoilsight",
-            "Shuckster",
-            "FishCatchVisualizer",
             "SlotSeeker",
+            "Shuckster"
+          ]
+        },
+        {
+          "id": "professions",
+          "title": "Professions",
+          "repos": [
+            "FishCatchVisualizer",
             "ReagentRecipeVendorTooltips",
             "HandyNotes_LearnableRecipes",
-            "GatherMate2_MapFilter",
-            "EUI-PetXP",
+            "GatherMate2_MapFilter"
+          ]
+        },
+        {
+          "id": "authors",
+          "title": "For addon authors",
+          "repos": [
             "DebugLogKeeper"
           ]
         }
@@ -94,20 +124,45 @@
       "intro": "Libraries for addon authors, embedded with LibStub.",
       "groups": [
         {
-          "id": "libraries",
-          "title": "Libraries",
+          "id": "looks",
+          "title": "Looks and motion",
+          "repos": [
+            "LibComeAlive-1.0",
+            "LibElvLook-1.0",
+            "LibCheers-1.0"
+          ]
+        },
+        {
+          "id": "player",
+          "title": "For the player to set",
+          "repos": [
+            "LibPutItThere-1.0",
+            "LibTakeYourPick-1.0",
+            "LibLeaveItOut-1.0"
+          ]
+        },
+        {
+          "id": "way",
+          "title": "Showing the way",
+          "repos": [
+            "LibShowMe-1.0",
+            "LibGoThere-1.0"
+          ]
+        },
+        {
+          "id": "game",
+          "title": "Knowing the game",
+          "repos": [
+            "LibWasThatMe-1.0",
+            "LibWellFed-1.0",
+            "LibTameable-1.0"
+          ]
+        },
+        {
+          "id": "data",
+          "title": "Data",
           "repos": [
             "LibDataGrid-1.0",
-            "LibGoThere-1.0",
-            "LibCheers-1.0",
-            "LibShowMe-1.0",
-            "LibPutItThere-1.0",
-            "LibLeaveItOut-1.0",
-            "LibTakeYourPick-1.0",
-            "LibComeAlive-1.0",
-            "LibWellFed-1.0",
-            "LibElvLook-1.0",
-            "LibTameable-1.0",
             "LibPallyPowerSync-1.0"
           ]
         }

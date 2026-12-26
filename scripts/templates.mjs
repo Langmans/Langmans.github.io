@@ -245,7 +245,7 @@ function entry(base, section, info, h = 'h3') {
  * The same projects as a table, sortable by its column buttons. Every cell carries
  * its sort key in data-key, so sorting never parses the visible text.
  */
-function ledger(base, section, solo) {
+function ledger(base, section) {
   const items = section.groups.flatMap((g) => g.items);
   const withTags = items.some((info) => tags(info, section));
   const withCategory = items.some((info) => info.category);
@@ -270,21 +270,19 @@ function ledger(base, section, solo) {
     ${withTags ? choice('with', 'UI', distinct((i) => i.integrations).sort()) : ''}
     <p class="ledger-count" aria-live="polite"></p>
   </div>`;
-  const rows = section.groups.flatMap((g) => g.items.map((info) => `<tr${rowData(info)}>
+  const rows = items.map((info) => `<tr${rowData(info)}>
   <td data-key="${escapeHtml(info.name.toLowerCase())}"><a class="ledger-name" href="${base}${encodeURI(info.name)}/">${icon(base, info, ' small')}<span>${wrapName(info.name)}</span></a></td>
-  ${solo ? '' : `<td data-key="${escapeHtml(g.title)}">${escapeHtml(g.title)}</td>`}
   ${withCategory ? `<td data-key="${escapeHtml(info.category ?? '~')}">${info.category ? escapeHtml(info.category) : '<span class="none">–</span>'}</td>` : ''}
   <td data-key="${info.clients.length}">${clients(base, info)}</td>
   ${withTags ? `<td data-key="${escapeHtml(info.integrations.join(' '))}">${tags(info, section) || '<span class="none">–</span>'}</td>` : ''}
   <td class="nowrap" data-key="${escapeHtml(info.release ?? '')}">${escapeHtml(info.release ?? '')}</td>
   <td class="nowrap" data-key="${info.updated ?? ''}">${escapeHtml(info.updated ?? '')}</td>
-</tr>`));
+</tr>`);
   return `${filters}
 <div class="ledger-wrap">
 <table class="ledger">
   <thead><tr>
     ${header('Name', 'text')}
-    ${solo ? '' : header('Group', 'text')}
     ${withCategory ? header('Category', 'text') : ''}
     ${header('Clients', 'number')}
     ${withTags ? header('UI', 'text') : ''}
@@ -333,7 +331,7 @@ ${topBar(site, sections, section, base)}
 ${chapters}
     </div>
     <div class="view-table" hidden>
-${ledger(base, section, solo)}
+${ledger(base, section)}
     </div>
   </div>
   ${solo ? '' : `<nav class="tabs" aria-label="Chapters">
