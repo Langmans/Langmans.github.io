@@ -722,6 +722,14 @@ a.addon:hover { background: var(--parchment); border-color: var(--gold-lo); }
 
 .readme .markdown-body img { border-radius: 4px; }
 
+/* The other pictures of a drawing, right under it (class set by script): a row of keys. */
+.readme .markdown-body .pictures { display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; }
+.readme .markdown-body .pictures a {
+  padding: .3rem .8rem; border: 1px solid var(--gold-lo); border-radius: 4px; font-size: .95rem; text-decoration: none;
+}
+.readme .markdown-body .pictures a:hover { border-color: var(--gold); background: rgba(184, 137, 47, .16); }
+.readme .markdown-body .pictures a[aria-pressed="true"] { color: var(--leather); background: var(--gold-hi); border-color: var(--gold-hi); }
+
 /* A sound to play: a small gold key, or its own wave cut out of the picture in its row, which lights up with it. */
 .readme .markdown-body a.sound {
   display: inline-flex; align-items: center; gap: .3rem; margin: .35rem .2rem 0 0; padding: .2rem .6rem;

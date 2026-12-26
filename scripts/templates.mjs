@@ -420,6 +420,7 @@ ${tabbed(doc.html)}
 <footer class="foot">From <a href="${info.url}">${escapeHtml(site.owner)}/${escapeHtml(info.name)}</a>, built ${built}.${NOTICE}</footer>
 ${SPY}
 ${LIGHTBOX}
+${PICTURES}
 ${SOUNDS}
 </body>
 </html>
@@ -504,6 +505,7 @@ ${body}
 <footer class="foot">From the README of <a href="${info.url}">${escapeHtml(site.owner)}/${escapeHtml(info.name)}</a>, built ${built}.${NOTICE}</footer>
 ${SPY}
 ${LIGHTBOX}
+${PICTURES}
 ${SOUNDS}
 </body>
 </html>
@@ -625,6 +627,44 @@ const LIGHTBOX = `<dialog class="lightbox" aria-label="Image">
     box.showModal();
   });
   box.addEventListener('click', () => box.close());
+})();
+</script>`;
+
+// Links to pictures right under a picture take its place on a click. What is chosen under one picture is chosen under
+// the others that offer it, so it stays when another tab opens. Ctrl/middle click still opens the file.
+const PICTURES = `<script>
+(() => {
+  const rows = [...document.querySelectorAll('.readme p:has(> a.picture + a.picture)')].map((row) => {
+    const img = row.previousElementSibling?.querySelector('img');
+    return img && { row, img, links: [...row.querySelectorAll('a.picture')] };
+  }).filter(Boolean);
+  const show = ({ img, links }, link) => {
+    links.forEach((a) => a.setAttribute('aria-pressed', a === link));
+    if (img.src === link.href) return;
+    img.src = link.href;
+    const around = img.closest('a');
+    if (around) around.href = link.getAttribute('href');
+  };
+  rows.forEach((one) => {
+    one.row.classList.add('pictures');
+    [...one.row.childNodes].forEach((node) => node.nodeType === Node.TEXT_NODE && node.remove());
+    one.links.forEach((a) => { a.role = 'button'; a.removeAttribute('target'); });
+    show(one, one.links.find((a) => a.href === one.img.src));
+    one.row.addEventListener('click', (e) => {
+      const link = e.target.closest('a.picture');
+      if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      rows.forEach((other) => {
+        const same = other.links.find((a) => a.textContent === link.textContent);
+        if (same) show(other, same);
+      });
+    });
+    one.row.addEventListener('keydown', (e) => {
+      if (e.key !== ' ' || !e.target.matches('a.picture')) return;
+      e.preventDefault();
+      e.target.click();
+    });
+  });
 })();
 </script>`;
 

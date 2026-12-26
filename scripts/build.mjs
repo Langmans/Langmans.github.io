@@ -176,16 +176,17 @@ const isDoc = (file) => /^docs\/.+\.md$/i.test(file);
  * Makes a rendered markdown file of a repo work on this site. `file` is its path in the
  * repo, `docs` the files under docs/ that have a page here. Images are copied next to the
  * project's page at their repo path; `copied` holds those that already were. So are sounds a
- * page links to (.ogg), and their links get the class the player listens to.
+ * page links to (.ogg), and their links get the class the player listens to, and pictures it links
+ * to by a word, whose links can take the place of the picture above them.
  */
 async function localize(html, { name, branch, file, docs, copied }) {
   // The page's way back to the project's page, and the folder relative links start from.
   const up = isDoc(file) ? '../'.repeat(docUrl(file).split('/').length - 1) : '';
   const folder = path.posix.dirname(file);
   const inRepo = (url) => repoPath(url.startsWith('/') ? url : `${folder}/${url}`);
-  const files = [...html.matchAll(/<img[^>]*\ssrc="([^"]+)"|<a[^>]*\shref="([^"]+\.ogg)"/g)];
-  await Promise.all(files.map(async ([, image, sound]) => {
-    const src = image ?? sound;
+  const files = [...html.matchAll(/<img[^>]*\ssrc="([^"]+)"|<a[^>]*\shref="([^"]+\.(?:ogg|svg|webp|png))"/g)];
+  await Promise.all(files.map(async ([, image, linked]) => {
+    const src = image ?? linked;
     const target = isRepoRelative(src) && inRepo(src);
     if (!target) return;
     if (!copied.has(target)) {
@@ -197,11 +198,11 @@ async function localize(html, { name, branch, file, docs, copied }) {
     isRepoRelative(src) && copied.has(inRepo(src)) ? `${pre}${up}${inRepo(src)}"` : m);
 
   const blob = `https://github.com/${owner}/${name}/blob/${branch}/`;
-  html = html.replace(/(<a[^>]*\shref=")([^"]+)"/g, (m, pre, href) => {
+  html = html.replace(/(<a[^>]*\shref=")([^"]+)"(?=([^>]*>\s*<img)?)/g, (m, pre, href, picture) => {
     const target = href.startsWith(blob) ? repoPath(href.slice(blob.length)) : isRepoRelative(href) ? inRepo(href) : null;
     if (!target) return m;
     const hash = href.includes('#') ? href.slice(href.indexOf('#')) : '';
-    if (copied.has(target)) return `${pre}${up}${target}"${target.endsWith('.ogg') ? ' class="sound"' : ''}`;
+    if (copied.has(target)) return `${pre}${up}${target}"${target.endsWith('.ogg') ? ' class="sound"' : picture ? '' : ' class="picture"'}`;
     if (docs.has(target)) return `${pre}${up}${docUrl(target)}${hash}"`;
     if (target === 'README.md' && up) return `${pre}${up}${hash}"`;
     return `${pre}${blob}${encodeURI(target)}${hash}"`;
