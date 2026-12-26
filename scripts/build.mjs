@@ -175,21 +175,24 @@ const isDoc = (file) => /^docs\/.+\.md$/i.test(file);
 /**
  * Makes a rendered markdown file of a repo work on this site. `file` is its path in the
  * repo, `docs` the files under docs/ that have a page here. Images are copied next to the
- * project's page at their repo path; `copied` holds those that already were.
+ * project's page at their repo path; `copied` holds those that already were. So are sounds a
+ * page links to (.ogg), and their links get the class the player listens to.
  */
 async function localize(html, { name, branch, file, docs, copied }) {
   // The page's way back to the project's page, and the folder relative links start from.
   const up = isDoc(file) ? '../'.repeat(docUrl(file).split('/').length - 1) : '';
   const folder = path.posix.dirname(file);
   const inRepo = (url) => repoPath(url.startsWith('/') ? url : `${folder}/${url}`);
-  for (const [, src] of html.matchAll(/<img[^>]*\ssrc="([^"]+)"/g)) {
-    const image = isRepoRelative(src) && inRepo(src);
-    if (!image) continue;
-    if (!copied.has(image)) {
-      copied.set(image, download(`https://raw.githubusercontent.com/${owner}/${name}/${branch}/${encodeURI(image)}`, path.join(out, name, image)));
+  const files = [...html.matchAll(/<img[^>]*\ssrc="([^"]+)"|<a[^>]*\shref="([^"]+\.ogg)"/g)];
+  await Promise.all(files.map(async ([, image, sound]) => {
+    const src = image ?? sound;
+    const target = isRepoRelative(src) && inRepo(src);
+    if (!target) return;
+    if (!copied.has(target)) {
+      copied.set(target, download(`https://raw.githubusercontent.com/${owner}/${name}/${branch}/${encodeURI(target)}`, path.join(out, name, target)));
     }
-    await copied.get(image);
-  }
+    await copied.get(target);
+  }));
   html = html.replace(/(<img[^>]*\ssrc=")([^"]+)"/g, (m, pre, src) =>
     isRepoRelative(src) && copied.has(inRepo(src)) ? `${pre}${up}${inRepo(src)}"` : m);
 
@@ -198,7 +201,7 @@ async function localize(html, { name, branch, file, docs, copied }) {
     const target = href.startsWith(blob) ? repoPath(href.slice(blob.length)) : isRepoRelative(href) ? inRepo(href) : null;
     if (!target) return m;
     const hash = href.includes('#') ? href.slice(href.indexOf('#')) : '';
-    if (copied.has(target)) return `${pre}${up}${target}"`;
+    if (copied.has(target)) return `${pre}${up}${target}"${target.endsWith('.ogg') ? ' class="sound"' : ''}`;
     if (docs.has(target)) return `${pre}${up}${docUrl(target)}${hash}"`;
     if (target === 'README.md' && up) return `${pre}${up}${hash}"`;
     return `${pre}${blob}${encodeURI(target)}${hash}"`;

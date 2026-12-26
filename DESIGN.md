@@ -73,6 +73,9 @@ belongs to the game's world; the README column inside a leaf stays a calm readin
   alerts in a README get the same look.
 - **Code**: blocks are the game's macro window, dark leather with light text; highlighting in
   the game's text colours (gold keywords, quest-green strings, blue numbers, orange functions).
+- **Sounds**: a link to an `.ogg` is a small key with a gold line and a play mark, filled gold while it plays.
+  In a table row with a picture it is the sound's own wave, cut out of that picture: it lights up from left to right as
+  it plays, and the picture with it.
 - **Lightbox**: a README image opens on a parchment sheet with a gold rim over darkened
   leather, its alt text as an italic caption. Esc or any click closes it; ctrl/middle click
   still opens the file.

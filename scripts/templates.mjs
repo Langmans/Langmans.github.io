@@ -420,6 +420,7 @@ ${tabbed(doc.html)}
 <footer class="foot">From <a href="${info.url}">${escapeHtml(site.owner)}/${escapeHtml(info.name)}</a>, built ${built}.${NOTICE}</footer>
 ${SPY}
 ${LIGHTBOX}
+${SOUNDS}
 </body>
 </html>
 `;
@@ -503,6 +504,7 @@ ${body}
 <footer class="foot">From the README of <a href="${info.url}">${escapeHtml(site.owner)}/${escapeHtml(info.name)}</a>, built ${built}.${NOTICE}</footer>
 ${SPY}
 ${LIGHTBOX}
+${SOUNDS}
 </body>
 </html>
 `;
@@ -623,5 +625,100 @@ const LIGHTBOX = `<dialog class="lightbox" aria-label="Image">
     box.showModal();
   });
   box.addEventListener('click', () => box.close());
+})();
+</script>`;
+
+// A link to a sound plays it on the page; a second click stops it. In a table row with a picture the link shows the
+// sound's own wave, cut out of that picture, which lights up from left to right as it plays. A browser that cannot
+// read the file keeps the plain key. Ctrl/middle click still opens the file.
+const SOUNDS = `<script>
+(() => {
+  const links = document.querySelectorAll('a.sound');
+  if (!links.length) return;
+  const audio = new Audio();
+  const waves = new Map();
+  let playing;
+
+  const paint = (a, done) => {
+    const wave = waves.get(a);
+    if (!wave) return;
+    const { canvas, peaks, art } = wave, c = canvas.getContext('2d');
+    const w = canvas.width, h = canvas.height, step = w / peaks.length;
+    c.globalCompositeOperation = 'source-over';
+    c.clearRect(0, 0, w, h);
+    peaks.forEach((peak, i) => {
+      const tall = Math.max(h * .06, peak * h);
+      c.globalAlpha = done === undefined ? .9 : i / peaks.length < done ? 1 : .35;
+      c.fillRect(i * step, (h - tall) / 2, step * .72, tall);
+    });
+    c.globalAlpha = 1;
+    c.globalCompositeOperation = 'source-in';
+    const tall = w * art.naturalHeight / art.naturalWidth;
+    c.drawImage(art, 0, (h - tall) / 2, w, tall);
+  };
+  const follow = () => {
+    if (!playing || audio.paused) return;
+    paint(playing, audio.duration ? audio.currentTime / audio.duration : 0);
+    requestAnimationFrame(follow);
+  };
+  const mark = (on) => {
+    if (!playing) return;
+    playing.setAttribute('aria-pressed', on);
+    playing.closest('tr')?.classList.toggle('sounding', on);
+    paint(playing, on ? 0 : undefined);
+  };
+  const draw = async (a) => {
+    const art = a.closest('tr')?.querySelector('img');
+    if (!art) return;
+    try {
+      const file = await (await fetch(a.href)).arrayBuffer();
+      const sound = await new OfflineAudioContext(1, 1, 48000).decodeAudioData(file);
+      await art.decode();
+      const count = 48, data = sound.getChannelData(0), size = Math.floor(data.length / count);
+      const peaks = Array.from({ length: count }, (_, i) => {
+        let sum = 0;
+        for (let k = i * size; k < (i + 1) * size; k++) sum += data[k] * data[k];
+        return Math.sqrt(sum / size);
+      });
+      const top = Math.max(...peaks);
+      const canvas = document.createElement('canvas');
+      canvas.width = 384; canvas.height = 88;
+      a.classList.add('wave');
+      a.append(canvas);
+      waves.set(a, { canvas, peaks: peaks.map((p) => Math.sqrt(p / top)), art });
+      paint(a);
+    } catch {}
+  };
+  const seen = new IntersectionObserver((entries) => entries.forEach((e) => {
+    if (e.isIntersecting) { seen.unobserve(e.target); draw(e.target); }
+  }), { rootMargin: '300px' });
+
+  // On a phone each row becomes a block, so a cell needs the name of its column.
+  new Set([...links].map((a) => a.closest('table'))).forEach((table) => {
+    const names = [...table?.querySelectorAll('th') ?? []].map((th) => th.textContent);
+    table?.classList.add('sounds');
+    table?.querySelectorAll('tbody tr').forEach((tr) => [...tr.cells].forEach((td, i) => { td.dataset.column = names[i]; }));
+  });
+
+  links.forEach((a) => {
+    a.setAttribute('role', 'button');
+    a.setAttribute('aria-pressed', false);
+    a.setAttribute('aria-label', 'Play ' + (a.title || a.textContent));
+    seen.observe(a);
+    a.addEventListener('keydown', (e) => { if (e.key === ' ') { e.preventDefault(); a.click(); } });
+    a.addEventListener('click', (e) => {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      const again = playing === a && !audio.paused;
+      audio.pause();
+      mark(false);
+      if (again) return;
+      playing = a;
+      audio.src = a.href;
+      mark(true);
+      audio.play().then(follow).catch(() => { if (playing === a && audio.error) { mark(false); location.href = a.href; } });
+    });
+  });
+  audio.addEventListener('ended', () => mark(false));
 })();
 </script>`;

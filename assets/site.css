@@ -722,6 +722,33 @@ a.addon:hover { background: var(--parchment); border-color: var(--gold-lo); }
 
 .readme .markdown-body img { border-radius: 4px; }
 
+/* A sound to play: a small gold key, or its own wave cut out of the picture in its row, which lights up with it. */
+.readme .markdown-body a.sound {
+  display: inline-flex; align-items: center; gap: .3rem; margin: .35rem .2rem 0 0; padding: .2rem .6rem;
+  border: 1px solid var(--gold); color: var(--title); font: 1rem/1.3 var(--display); text-decoration: none;
+}
+.readme .markdown-body a.sound::before { content: ""; width: .5rem; height: .6rem; background: currentColor; clip-path: polygon(0 0, 100% 50%, 0 100%); }
+.readme .markdown-body a.sound:hover { background: rgba(184, 137, 47, .16); }
+.readme .markdown-body a.sound[aria-pressed="true"] { color: var(--leather); background: var(--gold-hi); }
+.readme .markdown-body a.sound[aria-pressed="true"]::before { clip-path: none; height: .5rem; }
+.readme .markdown-body tr img { transition: filter .3s ease-out, box-shadow .3s ease-out; }
+.readme .markdown-body tr.sounding img { filter: brightness(1.3) saturate(1.15); box-shadow: 0 0 .9rem var(--gold-hi); }
+.readme .markdown-body a.sound.wave { display: flex; width: 100%; box-sizing: border-box; margin: .3rem 0 0; padding: .15rem .3rem; border-color: transparent; }
+.readme .markdown-body a.sound.wave:is(:hover, :focus-visible, [aria-pressed="true"]) { color: var(--title); background: rgba(184, 137, 47, .14); border-color: var(--gold); }
+.readme .markdown-body a.sound canvas { flex: 1; min-width: 0; height: 2.1rem; }
+.readme .markdown-body table.sounds { display: table; table-layout: fixed; width: 100%; }
+.readme .markdown-body table.sounds :is(th, td) { padding: .55rem .5rem; }
+.readme .markdown-body table.sounds th:first-child { width: 7.2rem; }
+@media (max-width: 640px) {
+  .readme .markdown-body table.sounds, .sounds tbody, .sounds tr, .sounds td { display: block; }
+  .sounds thead { display: none; }
+  .readme .markdown-body table.sounds td { border: 0; padding: .3rem .5rem; }
+  .readme .markdown-body table.sounds tr { padding: .6rem 0; border-bottom: 1px solid var(--gold); }
+  .readme .markdown-body table.sounds td:first-child img { width: 100%; height: 5rem; object-fit: cover; }
+  .sounds td:not(:first-child)::before { content: attr(data-column); display: block; color: var(--title); font: 1rem/1.4 var(--display); }
+}
+@media (prefers-reduced-motion: reduce) { .readme .markdown-body tr img { transition: none; } }
+
 /* A part folded away: its line reads as something to click. */
 .readme .markdown-body summary { width: fit-content; margin-bottom: .8rem; color: var(--title); font: 1.15rem/1.3 var(--display); cursor: pointer; }
 
