@@ -784,6 +784,9 @@ a.addon:hover { background: var(--parchment); border-color: var(--gold-lo); }
   .readme .markdown-body .choices > details > summary {
     grid-row: 1; margin: 0; padding: .35rem .9rem; border-bottom: 2px solid transparent; list-style: none; font-size: 1rem;
   }
+  @media (max-width: 640px) {
+    .readme .markdown-body .choices > details > summary { padding: .35rem .4rem; font-size: .85rem; }
+  }
   .choices > details > summary::-webkit-details-marker { display: none; }
   .readme .markdown-body .choices > details[open] > summary { border-color: var(--gold); pointer-events: none; }
   /* All in one cell: a closed one would lie over the open one, unseen, and take its clicks. */
@@ -994,7 +997,7 @@ a.addon:hover { background: var(--parchment); border-color: var(--gold-lo); }
   /* A jump lands below the sticky bar; GitHub puts the id on the anchor beside the heading. */
   .readme .markdown-body :is(h2, h3, h4, .anchor), #top { scroll-margin-top: 4rem; }
   .toc details[open] summary { margin-bottom: .6rem; }
-  .books { margin-left: 0; }
+  .books { margin-left: 0; flex-wrap: wrap; }
 }
 
 @media (max-width: 30rem) {
