@@ -631,8 +631,8 @@ const LIGHTBOX = `<dialog class="lightbox" aria-label="Image">
 </script>`;
 
 // Lines of links to pictures right under a picture ("Look: Calm · Bands") become dropdowns, as in the game's own
-// settings, that change that picture. Links that differ by what follows the # choose that, the others the file. What
-// is chosen under one picture is chosen under the others too, so it stays when another tab opens.
+// settings, that change that picture. Links that differ by what follows the # choose that, the others the file; of
+// two such lines the parts are joined, as in #fadeIn-alive, and the first link is what shows at first. What is chosen under one picture is chosen under the others too, so it stays when another tab opens.
 const PICTURES = `<script>
 (() => {
   const ROW = 'p:has(> a.picture + a.picture)';
@@ -645,14 +645,15 @@ const PICTURES = `<script>
     const controls = document.createElement('div');
     controls.className = 'picture-choices';
     row.before(controls);
-    let file = img.src.split('#')[0], part = '';
+    let file = img.src.split('#')[0];
+    const parts = [];
     for (let line = row; line?.matches(ROW);) {
       const links = [...line.querySelectorAll('a.picture')];
-      const parts = links.every((a) => a.pathname === links[0].pathname);
+      const isPart = links.every((a) => a.pathname === links[0].pathname);
       const name = line.firstChild.textContent.trim().replace(/:$/, '');
       const label = document.createElement('label'), select = document.createElement('select');
-      select.append(...links.map((a) => new Option(a.textContent, parts ? a.hash : a.href)));
-      if (!parts) select.value = file;
+      select.append(...links.map((a) => new Option(a.textContent, isPart ? a.hash.slice(1) : a.href)));
+      if (isPart) parts.push(select); else select.value = file;
       select.addEventListener('change', () => choices.forEach((choice) => {
         if (choice.name === name) choice.show(select.selectedOptions[0].text);
       }));
@@ -662,8 +663,8 @@ const PICTURES = `<script>
           const option = [...select.options].find((other) => other.text === text);
           if (!option) return;
           option.selected = true;
-          if (parts) part = option.value; else file = option.value;
-          img.src = file + part;
+          if (!isPart) file = option.value;
+          img.src = file + (parts.length ? '#' + parts.map((one) => one.value).join('-') : '');
           if (around) around.href = img.src;
         },
       });
