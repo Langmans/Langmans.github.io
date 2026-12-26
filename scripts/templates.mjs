@@ -630,40 +630,49 @@ const LIGHTBOX = `<dialog class="lightbox" aria-label="Image">
 })();
 </script>`;
 
-// Links to pictures right under a picture take its place on a click. What is chosen under one picture is chosen under
-// the others that offer it, so it stays when another tab opens. Ctrl/middle click still opens the file.
+// Lines of links to pictures right under a picture ("Look: Calm · Bands") become dropdowns, as in the game's own
+// settings, that change that picture. Links that differ by what follows the # choose that, the others the file. What
+// is chosen under one picture is chosen under the others too, so it stays when another tab opens.
 const PICTURES = `<script>
 (() => {
-  const rows = [...document.querySelectorAll('.readme p:has(> a.picture + a.picture)')].map((row) => {
+  const ROW = 'p:has(> a.picture + a.picture)';
+  const choices = [];
+  document.querySelectorAll('.readme ' + ROW).forEach((row) => {
+    if (row.previousElementSibling?.matches('.picture-choices, ' + ROW)) return;
     const img = row.previousElementSibling?.querySelector('img');
-    return img && { row, img, links: [...row.querySelectorAll('a.picture')] };
-  }).filter(Boolean);
-  const show = ({ img, links }, link) => {
-    links.forEach((a) => a.setAttribute('aria-pressed', a === link));
-    if (img.src === link.href) return;
-    img.src = link.href;
+    if (!img) return;
     const around = img.closest('a');
-    if (around) around.href = link.getAttribute('href');
-  };
-  rows.forEach((one) => {
-    one.row.classList.add('pictures');
-    [...one.row.childNodes].forEach((node) => node.nodeType === Node.TEXT_NODE && node.remove());
-    one.links.forEach((a) => { a.role = 'button'; a.removeAttribute('target'); });
-    show(one, one.links.find((a) => a.href === one.img.src));
-    one.row.addEventListener('click', (e) => {
-      const link = e.target.closest('a.picture');
-      if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;
-      e.preventDefault();
-      rows.forEach((other) => {
-        const same = other.links.find((a) => a.textContent === link.textContent);
-        if (same) show(other, same);
+    const controls = document.createElement('div');
+    controls.className = 'picture-choices';
+    row.before(controls);
+    let file = img.src.split('#')[0], part = '';
+    for (let line = row; line?.matches(ROW);) {
+      const links = [...line.querySelectorAll('a.picture')];
+      const parts = links.every((a) => a.pathname === links[0].pathname);
+      const name = line.firstChild.textContent.trim().replace(/:$/, '');
+      const label = document.createElement('label'), select = document.createElement('select');
+      select.append(...links.map((a) => new Option(a.textContent, parts ? a.hash : a.href)));
+      if (!parts) select.value = file;
+      select.addEventListener('change', () => choices.forEach((choice) => {
+        if (choice.name === name) choice.show(select.selectedOptions[0].text);
+      }));
+      choices.push({
+        name,
+        show(text) {
+          const option = [...select.options].find((other) => other.text === text);
+          if (!option) return;
+          option.selected = true;
+          if (parts) part = option.value; else file = option.value;
+          img.src = file + part;
+          if (around) around.href = img.src;
+        },
       });
-    });
-    one.row.addEventListener('keydown', (e) => {
-      if (e.key !== ' ' || !e.target.matches('a.picture')) return;
-      e.preventDefault();
-      e.target.click();
-    });
+      label.append(name, select);
+      controls.append(label);
+      const next = line.nextElementSibling;
+      line.remove();
+      line = next;
+    }
   });
 })();
 </script>`;
