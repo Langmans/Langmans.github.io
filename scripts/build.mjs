@@ -243,6 +243,18 @@ async function fetchAgain(url, options) {
   }
 }
 
+/**
+ * A project's icon: its own IconTexture, else what sites.json `icons` gives a repo whose toc names none the site can show.
+ * That is a game icon, or a picture in the repo itself, such as painted/icon.png.
+ */
+async function projectIcon(name, branch, own) {
+  const given = own ?? site.icons?.[name] ?? 'inv_misc_questionmark';
+  if (!given.includes('/')) return fetchIcon(given);
+  const file = `icons/${name}${path.posix.extname(given)}`;
+  await download(`https://raw.githubusercontent.com/${owner}/${name}/${branch}/${encodeURI(given)}`, path.join(out, file));
+  return file;
+}
+
 async function download(url, file) {
   const res = await fetchAgain(url);
   if (!res.ok) throw new Error(`${url}: ${res.status}`);
@@ -328,9 +340,7 @@ async function buildRepo(name, section, group) {
     // reached through the links in the pages themselves.
     modules: docs.filter((d) => /^docs\/modules\/[^/]+$/.test(d.file)),
     docs: docs.filter((d) => /^docs\/[^/]+$/.test(d.file)),
-    // sites.json `icons` gives a game icon to a repo whose toc names none, or one the
-    // site cannot show (an addon's own .tga); a repo's own IconTexture is preferred.
-    icon: await fetchIcon(toc.icon ?? site.icons?.[name] ?? 'inv_misc_questionmark'),
+    icon: await projectIcon(name, branch, toc.icon),
     links: [
       { label: 'GitHub', url: repo.html_url },
       ...(repo.has_issues ? [{ label: 'Issues', url: `${repo.html_url}/issues` }] : []),

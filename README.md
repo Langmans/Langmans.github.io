@@ -16,7 +16,7 @@ there, fetches from GitHub:
 | Choices under a picture | lines of links right under it, `Look: [Calm](calm.svg) · [Bands](bands.svg)`, become dropdowns that change it; links that differ by what follows the `#` choose a part of one file |
 | Look | `assets/skins.css`: the site as ElvUI or EllesmereUI, chosen in the top bar and kept in the browser; parchment is the site's own |
 | Logo per client | `assets/clients/<client>.webp`, 72 pixels high, from the game's own art |
-| Icon | `## IconTexture: Interface\Icons\<Name>` in the .toc, fetched from Blizzard's icon renderer; `sites.json` → `icons` for a repo whose toc names none the site can show. It is also the page's favicon; the index pages use `sites.json` → `icon` |
+| Icon | `## IconTexture: Interface\Icons\<Name>` in the .toc, fetched from Blizzard's icon renderer; `sites.json` → `icons` for a repo whose toc names none the site can show: a game icon, or a picture in that repo such as `painted/icon.png`. It is also the page's favicon; the index pages use `sites.json` → `icon` |
 | Clients | the `## Interface:` numbers of every .toc in the repo root |
 | ElvUI / EllesmereUI label | `ElvUI` or `EllesmereUI*` in the .toc's `Dependencies` / `OptionalDeps` |
 | Badges | the README's opening paragraph of badges, moved into the details frame after the intro |
