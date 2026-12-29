@@ -71,6 +71,13 @@
           ]
         },
         {
+          "id": "fun",
+          "title": "Just for fun",
+          "repos": [
+            "Murgulp"
+          ]
+        },
+        {
           "id": "authors",
           "title": "For addon authors",
           "repos": [
