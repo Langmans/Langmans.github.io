@@ -230,12 +230,16 @@ async function renderDocs(name, branch, files, copied) {
   }));
 }
 
-/** A fetch that asks again when the server has a hiccup (5xx), twice at most. */
+/**
+ * A fetch that asks again when the server has a hiccup (5xx) or finds it too much at once (429), three times at most. It
+ * waits as long as the server says, else longer each time, and not all of them equally long.
+ */
 async function fetchAgain(url, options) {
   for (let wait = 1000; ; wait *= 3) {
     const res = await fetch(url, options);
-    if (res.status < 500 || wait > 3000) return res;
-    await new Promise((done) => setTimeout(done, wait));
+    if ((res.status < 500 && res.status !== 429) || wait > 9000) return res;
+    const asked = Number(res.headers.get('retry-after')) * 1000 || 0;
+    await new Promise((done) => setTimeout(done, Math.min(60000, Math.max(asked, wait)) + Math.random() * wait));
   }
 }
 
