@@ -17,7 +17,7 @@
     "EltruismFixes": "inv_misc_gear_01",
     "GatherMate2_MapFilter": "trade_herbalism",
     "ElvUI_LiquidBars": "inv_potion_137",
-    "Murgulp-Desktop": "inv_misc_head_murloc_01"
+    "Omnomnibus": "inv_misc_head_murloc_01"
   },
   "sections": [
     {
@@ -76,7 +76,7 @@
           "title": "Just for fun",
           "repos": [
             "Murgulp",
-            "Murgulp-Desktop"
+            "Omnomnibus"
           ]
         },
         {
