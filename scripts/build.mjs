@@ -168,6 +168,9 @@ function repoPath(url) {
   return clean.startsWith('..') || clean === '.' ? null : clean;
 }
 
+/** A picture that links to a film: the film, and the picture. */
+const FILM = /<a[^>]*\shref="([^"]+\.mp4)"[^>]*>\s*<img[^>]*\ssrc="([^"]+)"[^>]*>\s*<\/a>/g;
+
 /** Where a markdown file under docs/ has its page, seen from the project's page: docs/01-layout/. */
 const docUrl = (file) => `${file.replace(/\.md$/i, '')}/`;
 const isDoc = (file) => /^docs\/.+\.md$/i.test(file);
@@ -177,7 +180,8 @@ const isDoc = (file) => /^docs\/.+\.md$/i.test(file);
  * repo, `docs` the files under docs/ that have a page here. Images are copied next to the
  * project's page at their repo path; `copied` holds those that already were. So are sounds a
  * page links to (.ogg), and their links get the class the player listens to, and pictures it links
- * to by a word, whose links become a choice under the picture above them.
+ * to by a word, whose links become a choice under the picture above them. A picture that links to a film (.mp4) in one of our
+ * releases becomes that film, to play on the page.
  */
 async function localize(html, { name, branch, file, docs, copied }) {
   // The page's way back to the project's page, and the folder relative links start from.
@@ -196,6 +200,15 @@ async function localize(html, { name, branch, file, docs, copied }) {
   }));
   html = html.replace(/(<img[^>]*\ssrc=")([^"]+)"/g, (m, pre, src) =>
     isRepoRelative(src) && copied.has(inRepo(src)) ? `${pre}${up}${inRepo(src)}"` : m);
+
+  const films = [...html.matchAll(FILM)].filter(([, url]) => url.startsWith(`https://github.com/${owner}/`));
+  await Promise.all(films.map(async ([link, url, image]) => {
+    const target = `films/${path.posix.basename(url)}`;
+    if (!copied.has(target)) copied.set(target, download(url, path.join(out, name, target)));
+    await copied.get(target);
+    const alt = /\salt="([^"]*)"/.exec(link)?.[1] ?? '';
+    html = html.replace(link, `<video controls playsinline preload="none" poster="${image}" src="${up}${target}" aria-label="${alt}"></video>`);
+  }));
 
   const blob = `https://github.com/${owner}/${name}/blob/${branch}/`;
   html = html.replace(/(<a[^>]*\shref=")([^"]+)"(?=([^>]*>\s*<img)?)/g, (m, pre, href, picture) => {
