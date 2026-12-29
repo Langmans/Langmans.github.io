@@ -16,7 +16,8 @@
     "WindToolsFixes": "inv_misc_wrench_01",
     "EltruismFixes": "inv_misc_gear_01",
     "GatherMate2_MapFilter": "trade_herbalism",
-    "ElvUI_LiquidBars": "inv_potion_137"
+    "ElvUI_LiquidBars": "inv_potion_137",
+    "Murgulp-Desktop": "inv_misc_head_murloc_01"
   },
   "sections": [
     {
@@ -74,7 +75,8 @@
           "id": "fun",
           "title": "Just for fun",
           "repos": [
-            "Murgulp"
+            "Murgulp",
+            "Murgulp-Desktop"
           ]
         },
         {
