@@ -36,6 +36,37 @@ const CLIENT_LIST = ['Forever', 'Classic Era', 'TBC', 'Wrath', 'Cata', 'Mists', 
 /** Relative URL of a section's index page, seen from `base` (the path back to the site root). */
 const sectionUrl = (base, section) => `${base}${section.path ? `${section.path}/` : ''}`;
 
+// Video.js, for a page with a film. All its files have to be of one version.
+const PLAYER = 'https://cdn.jsdelivr.net/npm/@videojs/cdn@10.10.0';
+const FILM_FONTS = 'https://fonts.googleapis.com/css2?family=Bangers&family=Black+Ops+One&family=Cinzel+Decorative:wght@700&family=Fredoka&family=MedievalSharp&family=New+Rocker&family=Orbitron&family=Russo+One&family=VT323&display=swap';
+
+/** A film to play on the page, in the skin assets/films.css has for its `name`. */
+export const film = ({ name, src, poster, alt }) =>
+  `<video-player class="film" data-film="${name}" poster="${poster}"><video-skin><video controls playsinline preload="none" poster="${poster}" src="${src}" aria-label="${alt}"></video></video-skin><button class="film-play" type="button" hidden>Play with sound</button></video-player>`;
+
+// The browser's own controls go once the player has its own; without the script they stay. One film plays at a time.
+const films = (html, base) => (html.includes('<video-player') ? `<link rel="stylesheet" href="${FILM_FONTS}">
+<link rel="stylesheet" href="${PLAYER}/global.css">
+<link rel="stylesheet" href="${base}${versioned('films.css')}">
+<script type="module" src="${PLAYER}/video.js"></script>
+<script type="module">
+const films = [...document.querySelectorAll('.film video')];
+customElements.whenDefined('video-skin').then(() => films.forEach((film) => film.removeAttribute('controls')));
+films.forEach((film) => {
+  const button = film.closest('.film').querySelector('.film-play');
+  const name = () => { button.textContent = film.paused ? 'Play with sound' : film.muted ? 'Sound on' : 'Pause'; };
+  button.hidden = false;
+  button.addEventListener('click', () => {
+    if (!film.paused && !film.muted) return film.pause();
+    film.muted = false;
+    film.volume ||= 1;
+    film.play();
+  });
+  film.addEventListener('play', () => films.forEach((other) => other !== film && other.pause()));
+  for (const event of ['play', 'pause', 'volumechange']) film.addEventListener(event, name);
+});
+</script>` : '');
+
 /** `icon` is the favicon: the project's or page's own icon, the site's on an index page. */
 function head({ title, description, base, icon, css = [] }) {
   return `<!DOCTYPE html>
@@ -427,6 +458,7 @@ ${SPY}
 ${LIGHTBOX}
 ${PICTURES}
 ${SOUNDS}
+${films(doc.html, base)}
 </body>
 </html>
 `;
@@ -512,6 +544,7 @@ ${SPY}
 ${LIGHTBOX}
 ${PICTURES}
 ${SOUNDS}
+${films(body, base)}
 </body>
 </html>
 `;

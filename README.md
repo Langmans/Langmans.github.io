@@ -13,6 +13,7 @@ there, fetches from GitHub:
 | The page body | `README.md`, already rendered to HTML by the GitHub API |
 | Images | relative images in the README, copied next to the page |
 | Sounds | a relative link to an `.ogg` becomes a play button; in a table row with a picture it shows its own wave, cut out of that picture |
+| Films | a picture that links to an `.mp4` in one of our releases plays on the page, in [Video.js 10](https://videojs.org) from jsDelivr. `assets/films.css` has a skin per film, by the name of its file: the colours and the font of the player, and the frame around it |
 | Choices under a picture | lines of links right under it, `Look: [Calm](calm.svg) · [Bands](bands.svg)`, become dropdowns that change it; links that differ by what follows the `#` choose a part of one file |
 | Look | `assets/skins.css`: the site as ElvUI or EllesmereUI, chosen in the top bar and kept in the browser; parchment is the site's own |
 | Logo per client | `assets/clients/<client>.webp`, 72 pixels high, from the game's own art |
@@ -36,7 +37,7 @@ product facts in [PRODUCT.md](PRODUCT.md).
 
 ## sites.json
 
-`sections` are the books in the top bar (Addons, ElvUI, Libraries); each has `groups`, the
+`sections` are the books in the top bar (Addons, ElvUI, Libraries, Other); each has `groups`, the
 chapters with their tab on the book's edge. A book with one group shows no tabs. A repo appears
 only when it is listed here.
 

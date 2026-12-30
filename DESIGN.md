@@ -76,6 +76,8 @@ belongs to the game's world; the README column inside a leaf stays a calm readin
 - **Sounds**: a link to an `.ogg` is a small key with a gold line and a play mark, filled gold while it plays.
   In a table row with a picture it is the sound's own wave, cut out of that picture: it lights up from left to right as
   it plays, and the picture with it.
+- **Films**: Video.js in a skin of the film's own world (`assets/films.css`): a bevelled frame, the accent colour and the
+  font of that theme, and under it a button to play with sound. In a table the control bar waits until it plays.
 - **Lightbox**: a README image opens on a parchment sheet with a gold rim over darkened
   leather, its alt text as an italic caption. Esc or any click closes it; ctrl/middle click
   still opens the file.

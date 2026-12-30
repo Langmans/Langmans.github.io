@@ -721,7 +721,6 @@ a.addon:hover { background: var(--parchment); border-color: var(--gold-lo); }
 .readme .markdown-body table code { background: rgba(110, 75, 30, .12); }
 
 .readme .markdown-body img { border-radius: 4px; }
-.readme .markdown-body video { display: block; width: 100%; min-width: 9rem; aspect-ratio: 690 / 870; border-radius: 4px; }
 
 /* What to see in the drawing above (set by script): dropdowns as in the game's settings, the name over a dark field. */
 .picture-choices { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem 1.2rem; margin: 0 0 1.2rem; }

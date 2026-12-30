@@ -1,0 +1,57 @@
+/* The films, in Video.js 10. A skin per film: `data-film` is the name of its file. The player's own settings are the --media-*
+   ones of https://videojs.org/docs/framework/html/guides/customize-skins; the frame around it is ours. */
+.film {
+  --glow: transparent;
+  --rim: var(--gold);
+  --media-accent-color: #e8c66e;
+  --media-accent-text-color: #1a1008;
+  --media-border-color: transparent;
+  --media-border-radius: 6px;
+  --media-focus-ring-color: var(--yellow);
+  --media-controls-before-start: visible;
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 9rem;
+  max-width: 26rem;
+  margin: 0 auto 1.2rem;
+  padding: 5px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--rim), #fff 35%), var(--rim) 45%, color-mix(in srgb, var(--rim), #000 55%));
+  border-radius: 10px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .45), 0 0 22px var(--glow);
+}
+.film video-skin { display: block; width: 100%; aspect-ratio: 690 / 870; background: #04080d; border-radius: 6px; }
+.film video { display: block; width: 100%; height: 100%; }
+.film-play {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+  padding: .55rem .4rem;
+  color: var(--media-accent-color);
+  background: #04080d;
+  border: 0;
+  border-radius: 6px;
+  font: 1.05rem/1.2 var(--media-font-family, var(--display));
+  cursor: pointer;
+}
+.film-play[hidden] { display: none; }
+.film-play:hover { color: var(--media-accent-text-color); background: var(--media-accent-color); }
+.film-play:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+.markdown-body table .film-play { font-size: .85rem; }
+.markdown-body table .film { --media-scale-unit: 12px; --media-controls-before-start: hidden; width: 10rem; margin: 0; }
+
+.film[data-film="arcade"] { --rim: #2b50ff; --glow: #2b50ff99; --media-accent-color: #ffd92e; --media-font-family: VT323, monospace; }
+.film[data-film="dungeoncrawl"] { --rim: #7d6a4d; --media-accent-color: #e0b04a; --media-font-family: VT323, monospace; }
+.film[data-film="kenney"] { --rim: #45b86a; --media-accent-color: #ffcf4a; --media-border-radius: 16px; --media-font-family: Fredoka, sans-serif; border-radius: 20px; }
+.film[data-film="plumber"] { --rim: #c4752f; --media-accent-color: #55c8ea; --media-border-radius: 16px; --media-font-family: Fredoka, sans-serif; border-radius: 20px; }
+.film[data-film="wow"] { --rim: #b8892f; --media-accent-color: #ffd100; }
+.film[data-film="diablo2"] { --rim: #5c1712; --glow: #a3180f80; --media-accent-color: #d8321f; --media-accent-text-color: #fff; --media-border-radius: 0; --media-font-family: "Cinzel Decorative", serif; border-radius: 0; }
+.film[data-film="elf"] { --rim: #3f9a5a; --glow: #7ff0a566; --media-accent-color: #8df5a8; --media-font-family: "Cinzel Decorative", serif; }
+.film[data-film="warcraft3"] { --rim: #6f7f92; --glow: #3f78c866; --media-accent-color: #fcd312; --media-border-radius: 2px; --media-font-family: MedievalSharp, cursive; border-radius: 4px; }
+.film[data-film="aoe2"] { --rim: #8d5a2b; --media-accent-color: #e9b85c; --media-border-radius: 2px; --media-font-family: MedievalSharp, cursive; border-radius: 4px; }
+.film[data-film="duke"] { --rim: #d2521a; --glow: #ff7a1a80; --media-accent-color: #ff8a1f; --media-border-radius: 0; --media-font-family: "Black Ops One", sans-serif; border-radius: 0; }
+.film[data-film="yuri"] { --rim: #6a35a8; --glow: #a14cff80; --media-accent-color: #c98bff; --media-font-family: "Russo One", sans-serif; }
+.film[data-film="stars"] { --rim: #44536b; --glow: #6fb8ff66; --media-accent-color: #7cc4ff; --media-font-family: "Russo One", sans-serif; }
+.film[data-film="keeper"] { --rim: #7a2f16; --glow: #ff541f66; --media-accent-color: #ff7b32; --media-font-family: "New Rocker", serif; }
+.film[data-film="jungle"] { --rim: #4d7a27; --media-accent-color: #ffd83d; --media-border-radius: 12px; --media-font-family: Bangers, sans-serif; border-radius: 16px; }
+.film[data-film="robot"] { --rim: #7c868f; --glow: #ff1f1f66; --media-accent-color: #ff4338; --media-border-radius: 2px; --media-font-family: Orbitron, sans-serif; border-radius: 4px; }

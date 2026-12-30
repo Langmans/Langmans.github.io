@@ -75,8 +75,7 @@
           "id": "fun",
           "title": "Just for fun",
           "repos": [
-            "Murgulp",
-            "Omnomnibus"
+            "Murgulp"
           ]
         },
         {
@@ -175,6 +174,20 @@
           "repos": [
             "LibDataGrid-1.0",
             "LibPallyPowerSync-1.0"
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Other",
+      "path": "other",
+      "intro": "Not an addon: programs of their own.",
+      "groups": [
+        {
+          "id": "games",
+          "title": "Games",
+          "repos": [
+            "Omnomnibus"
           ]
         }
       ]

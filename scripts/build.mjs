@@ -238,7 +238,7 @@ async function localize(html, { name, branch, file, docs, copied }) {
     if (!copied.has(target)) copied.set(target, download(url, path.join(out, name, target)));
     await copied.get(target);
     const alt = /\salt="([^"]*)"/.exec(link)?.[1] ?? '';
-    html = html.replace(link, `<video controls playsinline preload="none" poster="${image}" src="${up}${target}" aria-label="${alt}"></video>`);
+    html = html.replace(link, templates.film({ name: path.posix.basename(url, '.mp4'), src: `${up}${target}`, poster: image, alt }));
   }));
 
   const blob = `https://github.com/${owner}/${name}/blob/${branch}/`;
