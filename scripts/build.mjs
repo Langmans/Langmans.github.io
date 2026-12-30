@@ -403,7 +403,9 @@ async function buildRepo(name, section, group) {
     headings,
   };
   await mkdir(dir, { recursive: true });
-  await writeFile(path.join(dir, 'index.html'), templates.repoPage(site, section, group, info, html));
+  // The project page itself is written once every repo is known: a library's page
+  // lists who embeds it, and that comes from the other repos' .pkgmeta.
+  pending.push(() => writeFile(path.join(dir, 'index.html'), templates.repoPage(site, section, group, info, html)));
   // CHANGELOG.md gets a page of its own at <name>/changes/, its versions as the contents.
   if (changelog) {
     const changes = await toOurPages(changelog.replace(/(id|href)="(#?)user-content-/g, '$1="$2'), '../../', name);
@@ -429,6 +431,7 @@ site.iconPath = await fetchIcon(site.icon ?? 'inv_misc_questionmark'); // favico
 // Each section of sites.json becomes its own index page (addons at /, libraries
 // at /libraries/); its groups are the chapters on that page.
 const sections = [];
+const pending = [];
 for (const section of site.sections) {
   const groups = [];
   for (const group of section.groups) {
@@ -437,6 +440,16 @@ for (const section of site.sections) {
   }
   sections.push({ ...section, groups });
 }
+// "Used by": the libraries line of every project turned around. Libraries embed each
+// other too, so a library can be among the users of another.
+const infos = sections.flatMap((s) => s.groups.flatMap((g) => g.items));
+for (const info of infos) {
+  info.usedBy = infos
+    .filter((other) => other.libraries.some((l) => l.page === info.name))
+    .map((other) => ({ label: other.name, page: other.name, icon: other.icon }))
+    .sort((a, b) => a.label.localeCompare(b.label));
+}
+await Promise.all(pending.map((write) => write()));
 for (const section of sections) {
   const dir = path.join(out, section.path);
   await mkdir(dir, { recursive: true });

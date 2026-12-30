@@ -24,6 +24,7 @@ there, fetches from GitHub:
 | Link buttons | GitHub always; Issues when the repo has them on; CurseForge, Wago, WoWInterface from `X-Curse-Project-ID`, `X-Wago-ID`, `X-WoWI-ID` |
 | Requires / Optional | the toc's `Dependencies`/`RequiredDeps` and `OptionalDeps`; Optional leaves out debug and test hooks (_DebugLog, OAPDebug, WoWUnit) and libraries |
 | Libraries line | the `externals` of `.pkgmeta`; our own libraries link to their page here |
+| Used by | that Libraries line turned around: on a library's page, every project of `sites.json` whose `.pkgmeta` embeds it, libraries among them |
 | Changes page | `CHANGELOG.md`, rendered by the GitHub API, at `<name>/changes/`; a Changes button on the project page when the file exists |
 | Pages | every markdown file under `docs/`, at `<name>/docs/<file>/`, titled by its h1. Those in `docs/modules/` are listed as Modules, those right under `docs/` as Pages; deeper ones are reached through links |
 | Goes well with | `## X-Recommended-Addons:` in the .toc, comma separated; a field of our own, the game and CurseForge ignore it |

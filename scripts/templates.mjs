@@ -503,7 +503,7 @@ export function repoPage(site, section, group, info, readme) {
   // comes before the first h2, else just before that h2.
   const details = [
     badges || info.requires?.length || info.optional?.length || info.libraries.length ||
-      info.modules.length || info.docs.length || info.recommended?.length
+      info.modules.length || info.docs.length || info.recommended?.length || info.usedBy?.length
       ? `<section class="project-info" aria-label="Project details">
         ${badges ? `<p class="badges">${badges}</p>` : ''}
         ${docLine('Modules', info.modules)}
@@ -512,6 +512,7 @@ export function repoPage(site, section, group, info, readme) {
         ${addonLine(base, 'Requires', info.requires)}
         ${addonLine(base, 'Optional', info.optional)}
         ${libraryLine(base, 'Libraries', info.libraries)}
+        ${addonLine(base, 'Used by', info.usedBy)}
       </section>` : '',
   ].join('\n');
   if (details.trim()) {

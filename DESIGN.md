@@ -44,8 +44,9 @@ belongs to the game's world; the README column inside a leaf stays a calm readin
   being read stands out further. On narrow screens they sit along the top of the book.
 - **Button**: the game's red panel button with a gold bevel and yellow text, for every link out
   (GitHub, CurseForge, ...).
-- **Requires / Optional / Libraries**: rows of small chips, labels in one column; our own
-  projects gold-rimmed and linked.
+- **Requires / Optional / Libraries / Used by**: rows of small chips, labels in one column; our own
+  projects gold-rimmed and linked. Used by, on a library's page, shows its users as addon plates
+  with their icons.
 - **Contents**: sticky beside the README on wide screens; first an entry back to the page head,
   "Introduction" on a README or a page of the site's own, "Top" on a changelog.
   On narrow screens a closed `<details>` bar stuck to the top of the screen, naming the part
