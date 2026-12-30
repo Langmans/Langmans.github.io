@@ -407,6 +407,10 @@ a.addon:hover { background: var(--parchment); border-color: var(--gold-lo); }
   line-height: 1.5;
 }
 
+/* A warning stands out from a note: the red of the titles. */
+.markdown-body .markdown-alert-warning { border-block-color: var(--title); background: rgba(122, 42, 26, .09); }
+.markdown-body .markdown-alert-warning .markdown-alert-title::before { background: var(--title); }
+
 .markdown-body .markdown-alert > p + p { margin-top: .5rem; }
 
 /* The README sentence continues after "Inspiration:"; standing alone it starts a sentence. */
