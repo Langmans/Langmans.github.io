@@ -569,6 +569,8 @@ a.addon:hover { background: var(--parchment); border-color: var(--gold-lo); }
 .readme .markdown-body :is(h2, h3, h4) { scroll-margin-top: 1.25rem; }
 
 .readme .markdown-body a { color: var(--link); text-decoration: underline; text-underline-offset: .2em; }
+.readme .markdown-body a:has(> img) { text-decoration: none; }
+.readme .markdown-body :is(td, th) a > img[height="20"] { vertical-align: -.28em; }
 
 /* GitHub sets a heading's link sign beside the heading, not in it: it hangs in the margin,
    on the heading's first line, while you point at the heading. */
