@@ -77,6 +77,13 @@ function topBar(site, sections, current, base) {
     if (select.value) root.dataset.skin = select.value; else delete root.dataset.skin;
     try { localStorage.setItem('skin', select.value); } catch {}
   });
+  // A link to another project of ours goes to its page here, and with Alt to GitHub.
+  document.addEventListener('click', (e) => {
+    const link = e.altKey && e.target.closest('a[data-github]');
+    if (!link) return;
+    e.preventDefault();
+    location.href = link.dataset.github;
+  });
 })();
 </script>`;
 }

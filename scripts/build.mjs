@@ -175,6 +175,37 @@ const FILM = /<a[^>]*\shref="([^"]+\.mp4)"[^>]*>\s*<img[^>]*\ssrc="([^"]+)"[^>]*
 const docUrl = (file) => `${file.replace(/\.md$/i, '')}/`;
 const isDoc = (file) => /^docs\/.+\.md$/i.test(file);
 
+/** Per repo with a page here, which of its files have one, and where, seen from the project's page. */
+const pages = new Map();
+function pagesOf(name) {
+  if (!pages.has(name)) {
+    pages.set(name, listFiles(name, 'HEAD').then((files) => new Map(files
+      .filter((file) => file === 'README.md' || file === 'CHANGELOG.md' || isDoc(file))
+      .map((file) => [file, isDoc(file) ? docUrl(file) : file === 'README.md' ? '' : 'changes/']))));
+  }
+  return pages.get(name);
+}
+
+/** A link to one of our repos on GitHub, or to a file in it: the repo, the file and the heading. */
+const OUR_LINK = new RegExp(`(<a[^>]*\\s)href="(https://github\\.com/${owner}/([^/"#?]+)/?(?:blob/[^/"]+/([^"#?]+))?(#[^"]*)?)"`, 'gi');
+const ownByName = new Map([...own].map((name) => [name.toLowerCase(), name]));
+
+/**
+ * Links to another project with a page on this site go to that page; Alt+click still goes to GitHub (the script in the top
+ * bar). `base` leads to the root of the site, `name` is the project the text is of: links to its own repo stay.
+ */
+async function toOurPages(html, base, name) {
+  const found = [...html.matchAll(OUR_LINK)].map(([, , , repo]) => ownByName.get(repo.toLowerCase())).filter((repo) => repo && repo !== name);
+  const known = new Map(await Promise.all([...new Set(found)].map(async (repo) => [repo, await pagesOf(repo)])));
+  return html.replace(OUR_LINK, (m, pre, url, repo, file = 'README.md', hash = '') => {
+    const ours = ownByName.get(repo.toLowerCase());
+    const page = known.get(ours)?.get(decodeURIComponent(file));
+    if (page === undefined) return m;
+    const heading = hash === '#readme' ? '' : hash;
+    return `${pre}href="${base}${ours}/${page}${heading}" data-github="${url}" title="${ours} on this site. Alt+click: on GitHub"`;
+  });
+}
+
 /**
  * Makes a rendered markdown file of a repo work on this site. `file` is its path in the
  * repo, `docs` the files under docs/ that have a page here. Images are copied next to the
@@ -223,14 +254,17 @@ async function localize(html, { name, branch, file, docs, copied }) {
 
   // GitHub prefixes heading and footnote ids with user-content- and fixes the
   // links up with its own script; drop the prefix so plain #anchors work.
-  return html.replace(/(id|href)="(#?)user-content-/g, '$1="$2');
+  return toOurPages(html.replace(/(id|href)="(#?)user-content-/g, '$1="$2'), `${up}../`, name);
 }
 
-/** The markdown files under a repo's docs/, in the order of their names. */
-async function listDocs(name, branch) {
+/** The files of a repo, in the order of their names. */
+async function listFiles(name, branch) {
   const tree = await api(`/repos/${owner}/${name}/git/trees/${branch}?recursive=1`);
-  return (tree?.tree ?? []).filter((e) => e.type === 'blob' && isDoc(e.path)).map((e) => e.path).sort();
+  return (tree?.tree ?? []).filter((e) => e.type === 'blob').map((e) => e.path).sort();
 }
+
+/** The markdown files under a repo's docs/. */
+const listDocs = async (name, branch) => (await listFiles(name, branch)).filter(isDoc);
 
 /** Renders the files under docs/; each has its path, title (its own h1), HTML and headings. */
 async function renderDocs(name, branch, files, copied) {
@@ -299,7 +333,8 @@ async function buildPage(page) {
   // The markdown endpoint gives headings no ids; give them the shape a rendered README
   // has, so the contents list and the heading styles work the same.
   const slug = (text) => text.replace(/<[^>]+>/g, '').toLowerCase().replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-');
-  const html = (await res.text()).replace(/<h([1-4])>(.*?)<\/h\1>/gs, (m, level, text) =>
+  const text = await toOurPages(await res.text(), '../'.repeat(page.path.split('/').length));
+  const html = text.replace(/<h([1-4])>(.*?)<\/h\1>/gs, (m, level, text) =>
     `<div class="markdown-heading"><h${level} class="heading-element">${text}</h${level}><a id="${slug(text)}" class="anchor" href="#${slug(text)}" aria-label="Permalink: ${slug(text)}"></a></div>`);
   const dir = path.join(out, page.path);
   await mkdir(dir, { recursive: true });
@@ -366,7 +401,7 @@ async function buildRepo(name, section, group) {
   await writeFile(path.join(dir, 'index.html'), templates.repoPage(site, section, group, info, html));
   // CHANGELOG.md gets a page of its own at <name>/changes/, its versions as the contents.
   if (changelog) {
-    const changes = changelog.replace(/(id|href)="(#?)user-content-/g, '$1="$2');
+    const changes = await toOurPages(changelog.replace(/(id|href)="(#?)user-content-/g, '$1="$2'), '../../', name);
     await mkdir(path.join(dir, 'changes'), { recursive: true });
     await writeFile(path.join(dir, 'changes', 'index.html'), templates.changesPage(site, section, info, changes, headingsOf(changes)));
   }

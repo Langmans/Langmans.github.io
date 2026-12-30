@@ -26,6 +26,7 @@ there, fetches from GitHub:
 | Changes page | `CHANGELOG.md`, rendered by the GitHub API, at `<name>/changes/`; a Changes button on the project page when the file exists |
 | Pages | every markdown file under `docs/`, at `<name>/docs/<file>/`, titled by its h1. Those in `docs/modules/` are listed as Modules, those right under `docs/` as Pages; deeper ones are reached through links |
 | Goes well with | `## X-Recommended-Addons:` in the .toc, comma separated; a field of our own, the game and CurseForge ignore it |
+| Links to another project | a link to another repo of `sites.json`, or to its changelog or a page under its `docs/`, goes to its page here; Alt+click opens it on GitHub |
 | Contents list | the README's `h2` and `h3` headings |
 | Version | the newest GitHub release, if any |
 
