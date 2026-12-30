@@ -51,6 +51,8 @@
 .film[data-film="aoe2"] { --rim: #8d5a2b; --media-accent-color: #e9b85c; --media-border-radius: 2px; --media-font-family: MedievalSharp, cursive; border-radius: 4px; }
 .film[data-film="duke"] { --rim: #d2521a; --glow: #ff7a1a80; --media-accent-color: #ff8a1f; --media-border-radius: 0; --media-font-family: "Black Ops One", sans-serif; border-radius: 0; }
 .film[data-film="yuri"] { --rim: #6a35a8; --glow: #a14cff80; --media-accent-color: #c98bff; --media-font-family: "Russo One", sans-serif; }
+.film[data-film="tibsun"] { --rim: #3d5a35; --glow: #6bff5a66; --media-accent-color: #7dff62; --media-border-radius: 2px; --media-font-family: Orbitron, sans-serif; border-radius: 4px; }
+.film[data-film="generals"] { --rim: #8a7347; --media-accent-color: #ffcf6b; --media-border-radius: 2px; --media-font-family: "Black Ops One", sans-serif; border-radius: 2px; }
 .film[data-film="stars"] { --rim: #44536b; --glow: #6fb8ff66; --media-accent-color: #7cc4ff; --media-font-family: "Russo One", sans-serif; }
 .film[data-film="keeper"] { --rim: #7a2f16; --glow: #ff541f66; --media-accent-color: #ff7b32; --media-font-family: "New Rocker", serif; }
 .film[data-film="jungle"] { --rim: #4d7a27; --media-accent-color: #ffd83d; --media-border-radius: 12px; --media-font-family: Bangers, sans-serif; border-radius: 16px; }
