@@ -29,7 +29,8 @@ there, fetches from GitHub:
 | Goes well with | `## X-Recommended-Addons:` in the .toc, comma separated; a field of our own, the game and CurseForge ignore it |
 | Links to another project | a link to another repo of `sites.json`, or to its changelog or a page under its `docs/`, goes to its page here; Alt+click opens it on GitHub |
 | Contents list | the README's `h2` and `h3` headings |
-| Version | the newest GitHub release, if any |
+| Version | the newest GitHub release, if any; a pre-release only when there is no other |
+| Download button | that release, for who has no `X-Curse-Project-ID` |
 
 `scripts/templates.mjs` holds the HTML, `assets/site.css` the look (a spellbook: leather,
 parchment, gold-rimmed game icons). The design decisions are in [DESIGN.md](DESIGN.md), the
@@ -56,4 +57,6 @@ Without a token GitHub allows 60 requests an hour, too few for a full build.
 ## Publishing
 
 `.github/workflows/pages.yml` builds and deploys on a push to `main`, daily at 04:17 UTC, and on
-demand. Pages must use **GitHub Actions** as its source (Settings → Pages).
+demand. Every half hour `scripts/releases.mjs` asks which release each repo has now, and compares that with
+the site's own `releases.json`: a new one builds the site as well. GitHub Pages takes the whole site at once, so
+that is all of it, in about half a minute. Pages must use **GitHub Actions** as its source (Settings → Pages).

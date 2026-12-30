@@ -208,7 +208,9 @@ const clients = (base, info) => info.clients.map((name) =>
 
 /** Clients, release and date, the line under a name where the spellbook shows a spell's rank. */
 function rank(base, info, withDate = false) {
-  const parts = [info.release, withDate && info.updated && `updated ${info.updated}`].filter(Boolean).map(escapeHtml);
+  const version = info.release && (withDate
+    ? `<a href="${escapeHtml(info.releaseUrl)}">${escapeHtml(info.release)}</a>` : escapeHtml(info.release));
+  const parts = [version, withDate && info.updated && escapeHtml(`updated ${info.updated}`)].filter(Boolean);
   return [clients(base, info), ...parts].filter(Boolean).join(' <span aria-hidden="true">/</span> ');
 }
 
@@ -220,6 +222,7 @@ const octicon = (d, size = 16) => `<svg class="btn-icon" viewBox="0 0 ${size} ${
 const BUTTON_ICONS = {
   CurseForge: octicon('M18.326 9.2145S23.2261 8.4418 24 6.1882h-7.5066V4.4H0l2.0318 2.3576V9.173s5.1267-.2665 7.1098 1.2372c2.7146 2.516-3.053 5.917-3.053 5.917L5.0995 19.6c1.5465-1.4726 4.494-3.3775 9.8983-3.2857-2.0565.65-4.1245 1.6651-5.7344 3.2857h10.9248l-1.0288-3.2726s-7.918-4.6688-.8336-7.1127z', 24),
   GitHub: octicon('M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z'),
+  Download: octicon('M2.75 14A1.75 1.75 0 0 1 1 12.25v-2.5a.75.75 0 0 1 1.5 0v2.5c0 .138.112.25.25.25h10.5a.25.25 0 0 0 .25-.25v-2.5a.75.75 0 0 1 1.5 0v2.5A1.75 1.75 0 0 1 13.25 14ZM7.25 7.689V2a.75.75 0 0 1 1.5 0v5.689l1.97-1.969a.749.749 0 1 1 1.06 1.06l-3.25 3.25a.749.749 0 0 1-1.06 0L4.22 6.78a.749.749 0 1 1 1.06-1.06l1.97 1.969Z'),
   Changes: octicon('m.427 1.927 1.215 1.215a8.002 8.002 0 1 1-1.6 5.685.75.75 0 1 1 1.493-.154 6.5 6.5 0 1 0 1.18-4.458l1.358 1.358A.25.25 0 0 1 3.896 6H.25A.25.25 0 0 1 0 5.75V2.104a.25.25 0 0 1 .427-.177ZM7.75 4a.75.75 0 0 1 .75.75v2.992l2.028.812a.75.75 0 0 1-.557 1.392l-2.5-1A.751.751 0 0 1 7 8.25v-3.5A.75.75 0 0 1 7.75 4Z'),
   Issues: octicon('M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z M8 0a8 8 0 1 1 0 16A8 8 0 0 1 8 0ZM1.5 8a6.5 6.5 0 1 0 13 0 6.5 6.5 0 0 0-13 0Z'),
 };
@@ -428,7 +431,21 @@ function tabbed(html) {
 }
 
 /** A markdown file under a project's docs/, with the project's other pages beside it. */
+/**
+ * The "Inspiration" note of a README or a page (a GitHub alert) moves into the head,
+ * without GitHub's "Note" title.
+ */
+function takeInspiration(body) {
+  for (const [all, text] of body.matchAll(/<div class="markdown-alert[^"]*"[^>]*>\s*<p class="markdown-alert-title"[^>]*>[\s\S]*?<\/p>([\s\S]*?)<\/div>/g)) {
+    if (!text.includes('<strong>Inspiration:</strong>')) continue;
+    const said = text.replace(/<strong>Inspiration:<\/strong>\s*/, '').trim();
+    return { body: body.replace(all, ''), block: `<aside class="inspiration" aria-label="Inspiration"><h2>Inspiration</h2>${said}</aside>` };
+  }
+  return { body, block: '' };
+}
+
 export function docPage(site, section, info, doc) {
+  const inspired = takeInspiration(doc.html);
   const up = '../'.repeat(doc.url.split('/').length - 1);
   const base = `${up}../`;
   return `${head({ title: `${doc.title} · ${info.name} · ${site.title}`, description: `${doc.title}, a page about ${info.name}.`, base, icon: info.icon, css: [MARKDOWN_CSS] })}
@@ -446,10 +463,11 @@ ${topBar(site, site.sections, section, base)}
           <a class="btn" href="${info.url}/blob/HEAD/${encodeURI(doc.file)}">${BUTTON_ICONS.GitHub}${escapeHtml(doc.file)}</a>
         </nav>
       </div>
+      ${inspired.block}
     </header>
     ${docMenu(up, info, doc)}
     <div class="readme">
-${tabbed(doc.html)}
+${tabbed(inspired.body)}
     </div>
   </article>
 </div>
@@ -477,14 +495,8 @@ export function repoPage(site, section, group, info, readme) {
     badges = first[1].replace(/<br\s*\/?>/g, ' ');
     body = body.replace(first[0], '');
   }
-  // The README's "Inspiration" note (a GitHub alert) moves into the head as well, under
-  // the buttons, without GitHub's "Note" title.
-  let inspiration = '';
-  const alert = /<div class="markdown-alert[^"]*"[^>]*>\s*<p class="markdown-alert-title"[^>]*>[\s\S]*?<\/p>([\s\S]*?)<\/div>/.exec(body);
-  if (alert && /<strong>Inspiration:<\/strong>/.test(alert[1])) {
-    inspiration = alert[1].replace(/<strong>Inspiration:<\/strong>\s*/, '').trim();
-    body = body.replace(alert[0], '');
-  }
+  const inspired = takeInspiration(body);
+  body = inspired.body;
   // The developer details (badges, dependencies, libraries) follow the README's intro
   // and its first picture, so that is what a visitor sees first. They go between two
   // top-level blocks of the README: after the first paragraph with an image if it
@@ -531,7 +543,7 @@ ${topBar(site, sections, section, base)}
           ${info.links.map((l) => `<a class="btn" href="${l.url}">${BUTTON_ICONS[l.label] ?? ''}${escapeHtml(l.label)}</a>`).join('\n          ')}
         </nav>
       </div>
-      ${inspiration ? `<aside class="inspiration" aria-label="Inspiration"><h2>Inspiration</h2>${inspiration}</aside>` : ''}
+      ${inspired.block}
     </header>
     ${toc}
     <div class="readme">

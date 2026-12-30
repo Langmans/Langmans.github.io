@@ -1,5 +1,6 @@
 # Builds the site from the READMEs listed in sites.json and deploys it to GitHub Pages.
-# Runs daily so README changes in the addon repos show up without touching this repo.
+# Runs daily so README changes in the addon repos show up without touching this repo, and
+# looks every half hour whether one of them has a new release: only then it builds.
 name: Pages
 
 on:
@@ -7,6 +8,7 @@ on:
     branches: [main]
   schedule:
     - cron: '17 4 * * *'
+    - cron: '7,37 * * * *'
   workflow_dispatch:
 
 permissions:
@@ -19,7 +21,22 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  look:
+    runs-on: ubuntu-latest
+    outputs:
+      build: ${{ github.event.schedule != '7,37 * * * *' || steps.releases.outputs.changed == 'true' }}
+    steps:
+      - uses: actions/checkout@v4
+        if: github.event.schedule == '7,37 * * * *'
+      - id: releases
+        if: github.event.schedule == '7,37 * * * *'
+        run: node scripts/releases.mjs https://langmans.github.io
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
   build:
+    needs: look
+    if: needs.look.outputs.build == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

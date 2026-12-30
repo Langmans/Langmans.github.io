@@ -11,6 +11,7 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { newest } from './releases.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, '_site');
@@ -357,7 +358,7 @@ async function buildRepo(name, section, group) {
   const [readme, changelog, releases, toc, libraries, docFiles] = await Promise.all([
     api(`/repos/${owner}/${name}/readme`, 'application/vnd.github.html+json'),
     api(`/repos/${owner}/${name}/contents/CHANGELOG.md`, 'application/vnd.github.html+json'),
-    api(`/repos/${owner}/${name}/releases?per_page=1`),
+    api(`/repos/${owner}/${name}/releases?per_page=10`),
     readTocs(name),
     readLibraries(name, branch),
     listDocs(name, branch),
@@ -370,13 +371,15 @@ async function buildRepo(name, section, group) {
   const docs = await renderDocs(name, branch, docFiles, copied);
 
   const headings = headingsOf(html);
+  const release = newest(releases);
 
   const info = {
     name,
     description: repo.description ?? '',
     url: repo.html_url,
     updated: repo.pushed_at?.slice(0, 10),
-    release: releases?.[0]?.tag_name ?? null,
+    release: release?.tag_name ?? null,
+    releaseUrl: release?.html_url ?? null,
     clients: toc.clients,
     integrations: toc.integrations,
     category: toc.category,
@@ -390,6 +393,8 @@ async function buildRepo(name, section, group) {
     docs: docs.filter((d) => /^docs\/[^/]+$/.test(d.file)),
     icon: await projectIcon(name, branch, toc.icon),
     links: [
+      // Who has no page on CurseForge has the files with its release.
+      ...(release && !toc.links.some((l) => l.label === 'CurseForge') ? [{ label: 'Download', url: release.html_url }] : []),
       { label: 'GitHub', url: repo.html_url },
       ...(repo.has_issues ? [{ label: 'Issues', url: `${repo.html_url}/issues` }] : []),
       ...(changelog ? [{ label: 'Changes', url: 'changes/' }] : []),
@@ -438,5 +443,8 @@ for (const section of sections) {
   await writeFile(path.join(dir, 'index.html'), templates.indexPage(site, sections, section));
 }
 for (const page of site.pages ?? []) await buildPage(page);
+// What this was built with, for the workflow to compare: scripts/releases.mjs.
+const built = sections.flatMap((s) => s.groups.flatMap((g) => g.items.map((info) => [info.name, info.release])));
+await writeFile(path.join(out, 'releases.json'), JSON.stringify(Object.fromEntries(built)));
 const count = sections.flatMap((s) => s.groups).reduce((n, g) => n + g.items.length, 0);
 console.log(`Done: ${count} pages in ${path.relative(root, out)}/`);
