@@ -160,6 +160,13 @@
           ]
         },
         {
+          "id": "others",
+          "title": "Working with other addons",
+          "repos": [
+            "LibAskAround-1.0"
+          ]
+        },
+        {
           "id": "game",
           "title": "Knowing the game",
           "repos": [
