@@ -15,6 +15,7 @@ createServer(async (req, res) => {
     res.writeHead(200, { 'Content-Type': types[path.extname(file)] ?? 'application/octet-stream' });
     res.end(await readFile(file));
   } catch {
-    res.writeHead(404).end('Not found');
+    const page = await readFile(path.join(root, '404.html')).catch(() => 'Not found');
+    res.writeHead(404, { 'Content-Type': types['.html'] }).end(page);
   }
 }).listen(4173, '127.0.0.1', () => console.log('http://127.0.0.1:4173/'));

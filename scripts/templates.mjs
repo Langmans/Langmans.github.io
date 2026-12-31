@@ -162,6 +162,43 @@ ${[listed ? '' : own, group('Modules', info.modules), group('Pages', info.docs)]
 
 const dropFirstH1 = (html) => html.replace(/<div class="markdown-heading"[^>]*><h1[\s\S]*?<\/div>/, '');
 
+/**
+ * The page GitHub Pages shows for an address that is not there (404.html). An address that starts with a
+ * project's former name, or its name in other letters (lightwork), goes on to that project's page.
+ */
+export function notFoundPage(site, names) {
+  const base = '/';
+  const now = Object.fromEntries([
+    ...names.map((name) => [name.toLowerCase(), name]),
+    ...Object.entries(site.renamed ?? {}).map(([old, name]) => [old.toLowerCase(), name]),
+  ]);
+  return `${head({ title: `Not found · ${site.title}`, description: 'This page is not here.', base, icon: site.iconPath })}
+<body>
+<script>
+(() => {
+  const now = ${JSON.stringify(now)};
+  const [, name, ...rest] = location.pathname.split('/');
+  const to = Object.hasOwn(now, name.toLowerCase()) && now[name.toLowerCase()];
+  if (to && to !== name) location.replace(\`/\${[to, ...rest].join('/')}\${location.search}\${location.hash}\`);
+})();
+</script>
+${topBar(site, site.sections, null, base)}
+<div class="book">
+  <article class="leaf page no-toc">
+    <header class="entry-head" id="top">
+      <span class="icon big"><img src="${base}${site.iconPath}" alt="" width="56" height="56"></span>
+      <div>
+        <h1>This page is not here</h1>
+        <p class="desc">It may have moved, or never was. <a href="${base}">All addons and libraries</a></p>
+      </div>
+    </header>
+  </article>
+</div>
+</body>
+</html>
+`;
+}
+
 /** A page of the site's own, such as how the addons are built. */
 export function articlePage(site, page, html, headings) {
   const base = '../';

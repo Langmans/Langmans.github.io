@@ -43,6 +43,9 @@ product facts in [PRODUCT.md](PRODUCT.md).
 chapters with their tab on the book's edge. A book with one group shows no tabs. A repo appears
 only when it is listed here.
 
+`renamed` names projects by what they were called before. GitHub Pages has no redirects of its own, so the page for an
+address that is not there, `404.html`, sends those on, and a name in other letters (`/lightwork/`) too.
+
 `pages` are the site's own pages (such as "How I build"): markdown in `pages/`, rendered by
 GitHub's markdown endpoint, linked in the top bar after the books.
 

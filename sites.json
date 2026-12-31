@@ -12,6 +12,12 @@
       "source": "pages/how-i-build.md"
     }
   ],
+  "renamed": {
+    "Lightsworn": "Lightwork",
+    "Kennel": "Huntsworn",
+    "Beastkeeper": "Huntsworn",
+    "ReagentRecipeVendorTooltips": "RecipeHound"
+  },
   "icons": {
     "WindToolsFixes": "inv_misc_wrench_01",
     "EltruismFixes": "inv_misc_gear_01",

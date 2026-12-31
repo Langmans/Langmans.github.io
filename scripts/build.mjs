@@ -456,6 +456,7 @@ for (const section of sections) {
   await writeFile(path.join(dir, 'index.html'), templates.indexPage(site, sections, section));
 }
 for (const page of site.pages ?? []) await buildPage(page);
+await writeFile(path.join(out, '404.html'), templates.notFoundPage(site, infos.map((info) => info.name)));
 // What this was built with, for the workflow to compare: scripts/releases.mjs.
 const built = sections.flatMap((s) => s.groups.flatMap((g) => g.items.map((info) => [info.name, info.release])));
 await writeFile(path.join(out, 'releases.json'), JSON.stringify(Object.fromEntries(built)));
