@@ -83,7 +83,7 @@ function head({ title, description, base, icon, css = [] }) {
 ${css.map((href) => `<link rel="stylesheet" href="${href}">`).join('\n')}
 <link rel="stylesheet" href="${base}${versioned('site.css')}">
 <link rel="stylesheet" href="${base}${versioned('skins.css')}">
-<script>try { const skin = localStorage.getItem('skin'); if (skin) document.documentElement.dataset.skin = skin; } catch {}</script>
+<script>document.documentElement.classList.add('js'); try { const skin = localStorage.getItem('skin'); if (skin) document.documentElement.dataset.skin = skin; } catch {}</script>
 </head>`;
 }
 
@@ -99,6 +99,7 @@ function topBar(site, sections, current, base) {
     <select>${Object.entries(SKINS).map(([key, name]) => `<option value="${key}">${name}</option>`).join('')}</select>
   </label>
 </header>
+<div class="menu"><details><summary>Menu<span class="menu-now"></span></summary></details></div>
 <script>
 (() => {
   const choice = document.querySelector('.skin-choice'), select = choice.querySelector('select'), root = document.documentElement;
@@ -128,7 +129,7 @@ function contents(headings, first = 'Introduction') {
   if (!headings.length) return '';
   return `<aside class="toc">
   <details open>
-    <summary>Contents<span class="toc-now"></span></summary>
+    <summary>Contents</summary>
     <ol>
 ${[{ level: 2, id: 'top', text: first }, ...headings].map((h) => `      <li class="l${h.level}"><a href="#${escapeHtml(h.id)}">${escapeHtml(h.text)}</a></li>`).join('\n')}
     </ol>
@@ -150,9 +151,9 @@ function docMenu(up, info, doc) {
     `      <li class="group">${label}</li>`,
     ...docs.map((d) => d === doc ? own : `      <li><a href="${up}${encodeURI(d.url)}">${escapeHtml(d.title)}</a></li>`),
   ].join('\n') : '';
-  return `<aside class="toc" aria-label="Pages about ${escapeHtml(info.name)}">
+  return `<aside class="toc" aria-label="Pages about ${escapeHtml(info.name)}" data-top="${escapeHtml(doc.title)}">
   <details open>
-    <summary>Contents<span class="toc-now" data-top="${escapeHtml(doc.title)}"></span></summary>
+    <summary>Contents</summary>
     <ol>
 ${[listed ? '' : own, group('Modules', info.modules), group('Pages', info.docs)].filter(Boolean).join('\n')}
     </ol>
@@ -194,6 +195,7 @@ ${topBar(site, site.sections, null, base)}
     </header>
   </article>
 </div>
+${SPY}
 </body>
 </html>
 `;
@@ -413,10 +415,7 @@ ${ledger(base, section)}
     </div>
   </div>
   ${solo ? '' : `<nav class="tabs" aria-label="Chapters">
-  <details open>
-    <summary>Chapters<span class="toc-now"></span></summary>
 ${tabs}
-  </details>
   </nav>`}
 </div>
 <footer class="foot">Built ${built} from the READMEs on <a href="https://github.com/${site.owner}">github.com/${escapeHtml(site.owner)}</a>.${NOTICE}</footer>
@@ -668,14 +667,25 @@ const VIEWS = `<script>
 const SPY = `<script>
 (() => {
   const narrow = matchMedia('(max-width: 60rem)');
-  const details = document.querySelector('.toc details, .tabs details');
-  const now = document.querySelector('.toc-now');
-  // A bar that opens on narrow screens; on wide ones the list is always there.
-  const fold = () => details?.toggleAttribute('open', !narrow.matches);
-  fold();
-  narrow.addEventListener('change', fold);
-  details?.addEventListener('click', (e) => {
-    if (narrow.matches && e.target.closest('a')) fold();
+  const details = document.querySelector('.menu details');
+  const now = document.querySelector('.menu-now');
+  const list = document.querySelector('.toc, .tabs');
+  // On narrow screens the books, the look and the list of this page are in one menu on top;
+  // on wide ones each is in its own place, which a comment keeps.
+  const parts = ['.books', '.skin-choice', '.toc, .tabs'].map((q) => document.querySelector(q)).filter(Boolean)
+    .map((part) => { const place = document.createComment(''); part.before(place); return { part, place }; });
+  const arrange = () => {
+    details.open = false;
+    for (const { part, place } of parts) narrow.matches ? details.append(part) : place.after(part);
+  };
+  arrange();
+  narrow.addEventListener('change', arrange);
+  details.addEventListener('click', (e) => { if (e.target.closest('a')) details.open = false; });
+  document.addEventListener('click', (e) => { if (!details.contains(e.target)) details.open = false; });
+  details.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !details.open) return;
+    details.open = false;
+    details.querySelector('summary').focus();
   });
   const links = [...document.querySelectorAll('.tabs a, .toc a[href^="#"]')];
   const byId = new Map(links.map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
@@ -683,7 +693,7 @@ const SPY = `<script>
   if (!targets.length) return;
   const light = (id) => {
     links.forEach((a) => a.toggleAttribute('aria-current', a === byId.get(id)));
-    if (now) now.textContent = id === 'top' ? now.dataset.top ?? '' : byId.get(id)?.textContent ?? '';
+    now.textContent = id === 'top' ? list.dataset.top ?? '' : byId.get(id)?.textContent ?? '';
   };
   const io = new IntersectionObserver((seen) => {
     const top = seen.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];

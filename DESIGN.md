@@ -41,7 +41,11 @@ belongs to the game's world; the README column inside a leaf stays a calm readin
 - **Entry**: icon, name, ElvUI/EllesmereUI labels, description, clients line. The whole entry is
   the link (the name's `::after` covers it).
 - **Tabs**: one per chapter on the book's right edge, the first entry's icon on each; the chapter
-  being read stands out further. On narrow screens they sit along the top of the book.
+  being read stands out further.
+- **Menu**: on narrow screens one closed `<details>` bar, stuck to the top of the screen, holds the
+  books, the look and the page's own list (the tabs, or the contents). It names the part being read
+  after "Menu", and closes after a jump, a tap beside it, or Esc. A script moves the three in and
+  out; without scripts they stay in the page.
 - **Button**: the game's red panel button with a gold bevel and yellow text, for every link out
   (GitHub, CurseForge, ...).
 - **Requires / Optional / Libraries / Used by**: rows of small chips, labels in one column; our own
@@ -49,9 +53,7 @@ belongs to the game's world; the README column inside a leaf stays a calm readin
   with their icons.
 - **Contents**: sticky beside the README on wide screens; first an entry back to the page head,
   "Introduction" on a README or a page of the site's own, "Top" on a changelog.
-  On narrow screens a closed `<details>` bar stuck to the top of the screen, naming the part
-  being read after "Contents"; it closes again after a jump. The heading being read gets a
-  gold diamond.
+  On narrow screens it is in the menu. The heading being read gets a gold diamond.
 
 - **Badges**: a README's opening paragraph of badges moves into the project details frame.
 - **Project details**: badges and the chip rows share a ruled frame on faintly lighter

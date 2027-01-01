@@ -63,19 +63,19 @@
 
 [data-skin] .brand { color: var(--ink); font-weight: 700; text-shadow: none; }
 
-[data-skin] .books a { font-size: 1.05rem; border-radius: var(--round); color: var(--ink-soft); }
+[data-skin] .topbar > .books a { font-size: 1.05rem; border-radius: var(--round); color: var(--ink-soft); }
 
-[data-skin] .books a:hover { color: var(--accent-text); border-color: transparent; }
+[data-skin] .topbar > .books a:hover { color: var(--accent-text); border-color: transparent; }
 
-[data-skin="elvui"] .books a { background: var(--panel); border-color: var(--line); }
+[data-skin="elvui"] .topbar > .books a { background: var(--panel); border-color: var(--line); }
 
-[data-skin="elvui"] .books a:hover { border-color: var(--accent); }
+[data-skin="elvui"] .topbar > .books a:hover { border-color: var(--accent); }
 
-[data-skin="elvui"] .books a[aria-current] { color: #fff; background: var(--accent); border-color: var(--line); }
+[data-skin="elvui"] .topbar > .books a[aria-current] { color: #fff; background: var(--accent); border-color: var(--line); }
 
-[data-skin="ellesmere"] .books a[aria-current] { color: #fff; background: none; border-color: transparent; box-shadow: inset 0 -2px var(--accent); }
+[data-skin="ellesmere"] .topbar > .books a[aria-current] { color: #fff; background: none; border-color: transparent; box-shadow: inset 0 -2px var(--accent); }
 
-[data-skin] .books .sep { background: var(--hair); }
+[data-skin] .topbar > .books .sep { background: var(--hair); }
 
 /* ---------- panels ---------- */
 
@@ -90,9 +90,9 @@
 
 [data-skin="ellesmere"] :is(.leaf, .book[data-view="table"] .spread) { border-top: 2px solid var(--accent); }
 
-[data-skin] .tabs a { background: var(--panel); border: 1px solid var(--line); border-radius: var(--round); box-shadow: none; }
+[data-skin] .book > .tabs a { background: var(--panel); border: 1px solid var(--line); border-radius: var(--round); box-shadow: none; }
 
-[data-skin] .tabs a[aria-current] { background: var(--field); border-color: var(--accent); }
+[data-skin] .book > .tabs a[aria-current] { background: var(--field); border-color: var(--accent); }
 
 [data-skin] :is(.leaf-head h1, .chapter > h2, .entry-head h1) { font-weight: 700; }
 

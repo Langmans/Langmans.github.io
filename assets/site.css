@@ -127,9 +127,6 @@ a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 
   margin-top: 4.5rem;
 }
 
-/* The bar that opens the list is for narrow screens. */
-.tabs summary { display: none; }
-
 .tabs a {
   display: block;
   margin-bottom: .6rem;
@@ -468,8 +465,8 @@ a.addon:hover { background: var(--parchment); border-color: var(--gold-lo); }
   margin-bottom: .6rem;
 }
 
-/* The part being read, after "Contents" in the closed bar on narrow screens only. */
-.toc-now { display: none; }
+/* The menu is for narrow screens, and takes a script to fill. */
+.menu { display: none; }
 
 .toc ol { list-style: none; margin: 0; padding: 0; font: .875rem/1.35 var(--ui); }
 
@@ -970,16 +967,63 @@ a.addon:hover { background: var(--parchment); border-color: var(--gold-lo); }
 
 @media (max-width: 60rem) {
   .book { grid-template-columns: minmax(0, 1fr); padding-right: clamp(1rem, 4vw, 3rem); }
-  .tabs { order: -1; }
-  .book[data-view="table"] .tabs { display: none; }
-  .tabs summary { display: list-item; font: 1.15rem/1.2 var(--display); color: var(--title); cursor: pointer; }
-  .tabs a {
+  .tabs { order: -1; position: static; margin: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+  .spread { background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(140, 95, 35, .28)), var(--parchment); }
+  .leaf-head, .chapter h2 { max-width: none; }
+  .spells { grid-template-columns: minmax(0, 1fr); }
+  .page { grid-template-columns: minmax(0, 1fr); }
+  .toc { position: static; max-height: none; margin-bottom: 1.5rem; }
+  /* One bar stays at the top of the screen and names the part being read. Opened it has the
+     books, the look and this page's own list, and scrolls inside. */
+  .js .topbar { padding-bottom: 1rem; }
+  .js :is(.topbar, .page) > :is(.books, .skin-choice, .toc), .js .book > .tabs { display: none; }
+  .js .menu {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    max-height: 85vh;
+    overflow-y: auto;
+    margin: 0 clamp(1rem, 4vw, 3rem) 1.5rem;
+    padding: 0 1rem;
+    border: 1px solid var(--rule);
+    border-radius: 0 0 4px 4px;
+    background: var(--parchment);
+    box-shadow: 0 .4rem .8rem -.4rem rgba(60, 35, 10, .35);
+  }
+  .menu details > summary {
+    display: flex;
+    align-items: center;
+    padding: .8rem 0;
+    font: 1.15rem/1.2 var(--display);
+    color: var(--title);
+    cursor: pointer;
+  }
+  .menu details > summary::-webkit-details-marker { display: none; }
+  /* Three bars. */
+  .menu details > summary::before {
+    content: "";
+    flex: none;
+    width: 1.1rem;
+    height: .8rem;
+    margin-right: .7rem;
+    background:
+      linear-gradient(currentColor 0 0) 0 0 / 100% 2px no-repeat,
+      linear-gradient(currentColor 0 0) 0 50% / 100% 2px no-repeat,
+      linear-gradient(currentColor 0 0) 0 100% / 100% 2px no-repeat;
+  }
+  .menu-now { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; margin-left: .5rem; color: var(--ink-faint); font: .85rem/1.2 var(--ui); }
+  .menu-now:not(:empty)::before { content: "· "; }
+  .menu details[open] .menu-now { display: none; }
+  .menu .books { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; margin: 0; }
+  .menu .books .sep { display: none; }
+  .menu :is(.books, .tabs) a {
     display: flex;
     align-items: center;
     gap: .75rem;
     width: auto;
-    margin: 0;
-    padding: .35rem .25rem;
+    min-height: 2.75rem;
+    padding: .25rem 0;
     border: 0;
     border-radius: 4px;
     background: none;
@@ -988,36 +1032,19 @@ a.addon:hover { background: var(--parchment); border-color: var(--gold-lo); }
     font: 1rem/1.3 var(--ui);
     text-decoration: none;
   }
-  .tabs a:hover, .tabs a[aria-current] { transform: none; background: none; color: var(--title); }
-  .tabs a[aria-current] { font-weight: 600; }
-  .tabs .icon { width: 2rem; height: 2rem; }
-  .tabs a span:not(.icon) { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
-  .spread { background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(140, 95, 35, .28)), var(--parchment); }
-  .leaf-head, .chapter h2 { max-width: none; }
-  .spells { grid-template-columns: minmax(0, 1fr); }
-  .page { grid-template-columns: minmax(0, 1fr); }
-  /* The contents stay at the top of the screen as a bar that names the part being read;
-     opened, the list scrolls inside it. */
-  .toc, .tabs {
-    position: sticky;
-    top: 0;
-    z-index: 5;
-    max-height: 75vh;
-    overflow-y: auto;
-    margin: 0 0 1.5rem;
-    padding: .75rem 1rem;
-    border: 1px solid var(--rule);
-    border-radius: 0 0 4px 4px;
-    background: var(--parchment);
-    box-shadow: 0 .4rem .8rem -.4rem rgba(60, 35, 10, .35);
-  }
-  .toc summary { margin: 0; }
-  .toc-now { display: inline; margin-left: .6rem; color: var(--ink-faint); font: .85rem/1.2 var(--ui); }
-  .toc-now:not(:empty)::before { content: "· "; }
-  :is(.toc, .tabs) details[open] .toc-now { display: none; }
+  .menu .books a { font: 1.1rem/1.2 var(--display); }
+  .menu :is(.books, .tabs) a:is(:hover, [aria-current]) { transform: none; background: none; color: var(--title); }
+  .menu :is(.books, .tabs) a[aria-current] { font-weight: 600; text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: .35em; }
+  .menu .skin-choice { padding: .5rem 0 .8rem; color: var(--ink-soft); }
+  .menu :is(.tabs, .toc) { display: block; margin: 0; padding: .6rem 0; border: 0; border-top: 1px solid var(--rule); }
+  body:has(.book[data-view="table"]) .tabs { display: none; }
+  .menu .tabs a { margin: 0; }
+  .menu .tabs .icon { width: 2rem; height: 2rem; }
+  .menu .tabs a span:not(.icon) { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .menu .toc summary { display: none; }
+  .menu .toc a { padding-block: .5rem; }
   /* A jump lands below the sticky bar; GitHub puts the id on the anchor beside the heading. */
   .readme .markdown-body :is(h2, h3, h4, .anchor), #top { scroll-margin-top: 4rem; }
-  :is(.toc, .tabs) details[open] summary { margin-bottom: .6rem; }
   .chapter { scroll-margin-top: 4rem; }
   .books { margin-left: 0; flex-wrap: wrap; }
 }
