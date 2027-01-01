@@ -166,7 +166,8 @@ const dropFirstH1 = (html) => html.replace(/<div class="markdown-heading"[^>]*><
 
 /**
  * The page GitHub Pages shows for an address that is not there (404.html). An address that starts with a
- * project's former name, or its name in other letters (lightwork), goes on to that project's page.
+ * project's former name, or its name in other letters (lightwork), goes on to that project's page; a page under docs/
+ * that only the next version has, and next/ itself once it is released, go on to where the page is now.
  */
 export function notFoundPage(site, names) {
   const base = '/';
@@ -181,7 +182,11 @@ export function notFoundPage(site, names) {
   const now = ${JSON.stringify(now)};
   const [, name, ...rest] = location.pathname.split('/');
   const to = Object.hasOwn(now, name.toLowerCase()) && now[name.toLowerCase()];
-  if (to && to !== name) location.replace(\`/\${[to, ...rest].join('/')}\${location.search}\${location.hash}\`);
+  const go = (path) => location.replace(\`/\${[to, ...path].join('/')}\${location.search}\${location.hash}\`);
+  if (!to) return;
+  if (to !== name) return go(rest);
+  const other = rest[0] === 'next' ? rest.slice(1) : rest[0] === 'docs' ? ['next', ...rest] : null;
+  if (other) fetch(\`/\${[to, ...other].join('/')}\`, { method: 'HEAD' }).then((res) => res.ok && go(other));
 })();
 </script>
 ${topBar(site, site.sections, null, base)}
