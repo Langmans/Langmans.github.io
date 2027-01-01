@@ -70,9 +70,9 @@ const repoOf = once(async (name) => {
   if (!repo) return null;
   const releases = (all ?? []).filter((r) => !r.draft && isVersion(r.tag_name));
   const release = newest(releases);
-  // The zip of the default branch, built after each push: a pre-release "dev" that is no version, always at this address.
-  const test = all?.find((r) => r.tag_name === 'dev' && !r.draft)?.assets.find((a) => a.name.endsWith('.zip'))?.browser_download_url;
-  return { ...repo, releases, release, test, ref: release?.tag_name ?? repo.default_branch };
+  // The zip of the default branch, built after each push: a pre-release "alpha" that is no version, always at this address.
+  const alpha = all?.find((r) => r.tag_name === 'alpha' && !r.draft)?.assets.find((a) => a.name.endsWith('.zip'))?.browser_download_url;
+  return { ...repo, releases, release, alpha, ref: release?.tag_name ?? repo.default_branch };
 });
 
 const escapeHtml = (s) =>
@@ -488,7 +488,7 @@ async function buildRepo(name, section, group) {
     recommended: await withIcons(known.recommended),
     icon: await projectIcon(name, branch, known.icon),
     versions: index,
-    test: repo.test,
+    alpha: repo.alpha,
     released: Boolean(release),
   };
   let info;

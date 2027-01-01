@@ -502,14 +502,14 @@ function versionBar(info, up, file = null, change = info.change) {
     </nav>`;
   const back = newest && `<a href="${to(newest)}">${escapeHtml(newest.label)}</a>`;
   const gone = info.gone?.length && !file ? ` Gone in it: ${info.gone.map((f) => `<a href="${up}${home}${encodeURI(f.replace(/\.md$/i, '/'))}">${escapeHtml(f)}</a>`).join(', ')}.` : '';
-  const test = (text) => `<a href="${escapeHtml(info.test)}">${text}</a>`;
+  const alpha = info.alpha && `<a href="${escapeHtml(info.alpha)}">alpha</a>`;
   const said = {
     next: () => `<strong>Not released yet.</strong> This is what the next version brings; what you can download now is ${back}${
-      info.test ? `, or the ${test('test version')} (zip) with all of this in it, built by itself and maybe not tried in the game yet` : ''}. ${
+      alpha ? `, or the ${alpha} (zip) with all of this in it, built by itself and maybe not tried in the game yet` : ''}. ${
       change === 'new' ? 'This page is new.' : change ? 'What changed is marked.' : 'Nothing changed on this page.'}${gone}${
       change === 'changed' ? '<label class="changes-switch"><input type="checkbox" role="switch" checked> Show changes</label>' : ''}`,
     unreleased: () => `<strong>Not released yet.</strong> ${
-      info.test ? `There is only a ${test('test version')} (zip) to download, built by itself and maybe not tried in the game yet.` : 'There is no version to download so far.'} This page tells what is on GitHub now, and that can still change.`,
+      alpha ? `There is only an ${alpha} (zip) to download, built by itself and maybe not tried in the game yet.` : 'There is no version to download so far.'} This page tells what is on GitHub now, and that can still change.`,
     older: () => `These pages are about an older version. The newest is ${back}.`,
     beta: () => `These pages are about an older beta. The newest version is ${back}.`,
   }[version.kind]?.();

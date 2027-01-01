@@ -34,7 +34,7 @@ there, fetches from GitHub:
 | Version | the newest GitHub release, if any; a pre-release only when there is no other |
 | Versions of the pages | the normal pages are those of the newest release. `<name>/next/` has those of the default branch when they differ, and `<name>/<tag>/` those of the five releases before it (a beta only while nothing stable came after it). A release that only holds files, such as films, has a tag that is no number and does not count |
 | What changed | on the pages of the next version `scripts/diff.mjs` marks words with `<ins>` and `<del>`, a picture that changed shows both with a slider, and the menu says which pages are new or changed |
-| A test version | a pre-release `dev` with a zip, as Lightwork's `dev.yml` makes one after each push: the pages of the next version link to it, and those of a project without a release |
+| An alpha | a pre-release `alpha` with a zip, as Lightwork's `alpha.yml` makes one after each push: the pages of the next version link to it, and those of a project without a release |
 | Not released yet | a repo without a release shows its default branch and says so, without marks: there is nothing to compare with. On the changes page *Unreleased* of a released project reads *In the next version* |
 | Download button | that release, for who has no `X-Curse-Project-ID` |
 
