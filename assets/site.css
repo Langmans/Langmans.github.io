@@ -10,13 +10,13 @@
   --parchment-edge: #dcc79a;
   --ink: #2f2113;
   --ink-soft: #5b4630;
-  --ink-faint: #6b5536;
+  --ink-faint: #5d482e;
   --rule: #c9b083;
   --gold: #b8892f;
   --gold-hi: #e8c66e;
   --gold-lo: #6b4a14;
   --title: #7a2a1a;
-  --link: #8a2c12;
+  --link: #78250e;
   --yellow: #ffd100;
   --display: "Marcellus SC", "Palatino Linotype", Palatino, serif;
   --reading: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
@@ -43,6 +43,8 @@ body {
 a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 1px; }
 
 :focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; border-radius: 2px; }
+/* Yellow does not show on parchment. */
+:is(.leaf, .menu) :focus-visible { outline-color: var(--title); }
 
 /* ---------- top bar: the site name and the three books ---------- */
 
@@ -762,14 +764,20 @@ a.addon:hover { background: var(--parchment); border-color: var(--gold-lo); }
 .versions small { color: var(--ink-soft); font-weight: 400; }
 .version-note { max-width: 75ch; margin: 0; color: var(--ink-soft); }
 .version-note strong { color: var(--title); }
-.version-note label { display: flex; align-items: center; gap: .5rem; width: fit-content; margin-top: .4rem; padding: .2rem 0; cursor: pointer; }
-.version-note input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--gold); }
+.changes-switch { display: flex; align-items: center; gap: .5rem; width: fit-content; min-height: 1.75rem; color: var(--ink); font: .95rem/1.2 var(--ui); cursor: pointer; }
+.changes-switch input { flex: none; width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--title); }
+.toc > .changes-switch { position: sticky; top: 0; z-index: 1; width: auto; margin-bottom: .6rem; padding: .3rem; background: var(--parchment); }
+.menu > .changes-switch { position: absolute; top: .55rem; right: 1rem; }
+.menu:has(> .changes-switch) summary { padding-right: 8.5rem; }
 .change { margin-left: .2rem; color: var(--ink-faint); font: 700 .75rem/1 var(--ui); white-space: nowrap; }
 .change.new { color: var(--came); }
 
 /* What came and what went in the next version. Line and colour both tell, as not everybody sees the colours. */
-:root { --came: #1d5c2a; --went: #8f2418; --came-ground: rgb(42 130 60 / .16); --went-ground: rgb(170 40 25 / .12); }
+:root { --came: #154d21; --went: #7c1e13; --came-ground: rgb(42 130 60 / .16); --went-ground: rgb(170 40 25 / .12); }
 :root[data-skin] { --came: #7fd88f; --went: #ff9c8f; --came-ground: rgb(70 200 100 / .18); --went-ground: rgb(255 90 70 / .16); }
+.said { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; user-select: none; }
+.no-changes .said { display: none; }
+.readme :is(ins, del) { position: relative; } /* keeps .said inside a table that scrolls */
 .readme ins { color: inherit; background: var(--came-ground); text-decoration: underline 2px var(--came); text-underline-offset: .18em; }
 .readme del { color: var(--went); background: var(--went-ground); text-decoration: line-through 1px; }
 .readme ins:has(> img, > a > img) { display: inline-block; outline: 2px solid var(--came); outline-offset: 3px; }
@@ -803,7 +811,7 @@ a.addon:hover { background: var(--parchment); border-color: var(--gold-lo); }
   width: var(--thumb); height: 100%; border: 0; border-radius: 0;
   background: radial-gradient(circle at center, var(--gold) 0 .7rem, #000 .7rem .8rem, transparent .8rem), linear-gradient(90deg, transparent calc(50% - 2px), #000 0, var(--gold) calc(50% - 1px) calc(50% + 1px), #000 0 calc(50% + 2px), transparent 0);
 }
-.compare > input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.compare > input:focus-visible { outline: 3px solid var(--title); outline-offset: 2px; }
 
 /* A sound to play: a small gold key, or its own wave cut out of the picture in its row, which lights up with it. */
 .readme .markdown-body a.sound {
@@ -1098,8 +1106,8 @@ a.addon:hover { background: var(--parchment); border-color: var(--gold-lo); }
   .menu .toc summary { display: none; }
   .menu .toc a { padding-block: .5rem; }
   /* A jump lands below the sticky bar; GitHub puts the id on the anchor beside the heading. */
-  .readme .markdown-body :is(h2, h3, h4, .anchor), #top { scroll-margin-top: 4rem; }
-  .chapter { scroll-margin-top: 4rem; }
+  .readme .markdown-body :is(h2, h3, h4, .anchor), #top, .chapter { scroll-margin-top: 0; }
+  html { scroll-padding-top: 4rem; } /* also for what the keyboard goes to */
   .books { margin-left: 0; flex-wrap: wrap; }
 }
 

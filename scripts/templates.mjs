@@ -68,12 +68,11 @@ films.forEach((film) => {
 </script>` : '');
 
 /** `icon` is the favicon: the project's or page's own icon, the site's on an index page. */
-function head({ title, description, base, icon, css = [], version }) {
-  // Search engines only need the pages of the newest release.
+function head({ title, description, base, icon, css = [], canonical }) {
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-${version?.dir ? '<meta name="robots" content="noindex">\n' : ''}<meta charset="utf-8">
+${canonical ? `<link rel="canonical" href="${escapeHtml(canonical)}">\n` : ''}<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>${escapeHtml(title)}</title>
@@ -477,6 +476,13 @@ ${SPY}
 /** Where the root of the site is, seen from the folder of a version: '../', or '../../' for one with a folder of its own. */
 const baseOf = (info) => (info.version.dir ? '../../' : '../');
 
+/** The address search engines should show for a page: that of the newest release, or its own when only this version has it. */
+function canonical(site, info, file = null) {
+  const normal = info.versions.find((v) => !v.dir);
+  const dir = !file || normal.files.has(file) ? '' : info.version.dir;
+  return `${site.url}/${info.name}/${dir}${file ? encodeURI(file.replace(/\.md$/i, '/')) : ''}`;
+}
+
 /** A page that is new, or differs, in the version that is not released yet. */
 const changeTag = (doc) => (doc.change ? ` <span class="change ${doc.change}">${doc.change === 'new' ? 'New' : 'Changed'}</span>` : '');
 
@@ -499,7 +505,7 @@ function versionBar(info, up, file = null, change = info.change) {
   const said = {
     next: () => `<strong>Not released yet.</strong> This is what the next version brings; what you can download now is ${back}. ${
       change === 'new' ? 'This page is new.' : change ? 'What changed is marked.' : 'Nothing changed on this page.'}${gone}${
-      change === 'changed' ? '<label><input type="checkbox" class="show-changes" checked> Show what changed</label>' : ''}`,
+      change === 'changed' ? '<label class="changes-switch"><input type="checkbox" checked> Show changes</label>' : ''}`,
     unreleased: () => '<strong>Not released yet.</strong> There is no version to download so far. This page tells what is on GitHub now, and that can still change.',
     older: () => `These pages are about an older version. The newest is ${back}.`,
     beta: () => `These pages are about an older beta. The newest version is ${back}.`,
@@ -514,9 +520,14 @@ export const compared = (before, after) => `<span class="compare"><span class="c
 // do not fit on each other.
 const CHANGES = `<script>
 (() => {
-  const box = document.querySelector('.show-changes');
+  const label = document.querySelector('.changes-switch'), box = label?.querySelector('input');
   const show = (on) => document.documentElement.classList.toggle('no-changes', !on);
   if (box) {
+    // It stays in sight: above the contents, which scroll along, and on narrow screens in the bar with the menu.
+    const narrow = matchMedia('(max-width: 60rem)');
+    const place = () => (narrow.matches ? document.querySelector('.menu') : document.querySelector('.page > .toc'))?.prepend(label);
+    place();
+    narrow.addEventListener('change', place);
     try { box.checked = localStorage.getItem('changes') !== 'hide'; } catch {}
     show(box.checked);
     box.addEventListener('change', () => {
@@ -529,12 +540,19 @@ const CHANGES = `<script>
     try { await Promise.all([before.decode(), after.decode()]); } catch { return; }
     if (before.naturalWidth !== after.naturalWidth || before.naturalHeight !== after.naturalHeight) return;
     const range = Object.assign(document.createElement('input'), { type: 'range', min: 0, max: 100, value: 50 });
-    range.setAttribute('aria-label', 'How much of the next version to show: ' + after.alt);
+    range.setAttribute('aria-label', 'Slide between before and the next version');
     const slide = () => {
       compare.style.setProperty('--at', range.value + '%');
       range.setAttribute('aria-valuetext', range.value + '% before, ' + (100 - range.value) + '% next version');
     };
     range.addEventListener('input', slide);
+    // A mouse needs no dragging: the line follows it. A finger drags, or taps, and the keyboard has the arrow keys.
+    range.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const { left, width } = compare.getBoundingClientRect();
+      range.value = Math.round((e.clientX - left) / width * 100);
+      slide();
+    });
     slide();
     compare.classList.add('slides');
     compare.append(range);
@@ -568,7 +586,7 @@ export function docPage(site, section, info, doc) {
   const inspired = takeInspiration(doc.html);
   const up = '../'.repeat(doc.url.split('/').length - 1);
   const base = `${up}${baseOf(info)}`;
-  return `${head({ title: `${doc.title} · ${info.name} · ${site.title}`, description: `${doc.title}, a page about ${info.name}.`, version: info.version, base, icon: info.icon, css: [MARKDOWN_CSS] })}
+  return `${head({ title: `${doc.title} · ${info.name} · ${site.title}`, description: `${doc.title}, a page about ${info.name}.`, canonical: canonical(site, info, doc.file), base, icon: info.icon, css: [MARKDOWN_CSS] })}
 <body>
 ${topBar(site, site.sections, section, base)}
 <div class="book">
@@ -651,7 +669,7 @@ export function repoPage(site, section, group, info, readme) {
   }
   const toc = contents(info.headings);
   const sections = site.sections;
-  return `${head({ title: `${info.name} · ${site.title}`, description: info.description, version: info.version, base, icon: info.icon, css: [MARKDOWN_CSS] })}
+  return `${head({ title: `${info.name} · ${site.title}`, description: info.description, canonical: canonical(site, info), base, icon: info.icon, css: [MARKDOWN_CSS] })}
 <body>
 ${topBar(site, sections, section, base)}
 <div class="book">
@@ -817,6 +835,12 @@ const LIGHTBOX = `<dialog class="lightbox" aria-label="Image">
     box.showModal();
   });
   box.addEventListener('click', () => box.close());
+  // A table that scrolls sideways can be reached with the keyboard, to scroll it with the arrow keys.
+  const reach = () => document.querySelectorAll('.readme table').forEach((table) => {
+    if (table.scrollWidth > table.clientWidth) table.tabIndex = 0; else table.removeAttribute('tabindex');
+  });
+  reach();
+  addEventListener('resize', reach);
 })();
 </script>`;
 

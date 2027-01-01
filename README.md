@@ -42,6 +42,9 @@ product facts in [PRODUCT.md](PRODUCT.md).
 
 ## sites.json
 
+`url` is where the site stands. Every project page names the address search engines should show (`rel="canonical"`):
+that of the newest release, or its own when only that version has the page.
+
 `sections` are the books in the top bar (Addons, ElvUI, Libraries, Other); each has `groups`, the
 chapters with their tab on the book's edge. A book with one group shows no tabs. A repo appears
 only when it is listed here.

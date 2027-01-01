@@ -19,11 +19,11 @@ belongs to the game's world; the README column inside a leaf stays a calm readin
 | `--parchment-edge` | `#dcc79a` | leaf edge, top-bar links |
 | `--ink` | `#2f2113` | body text |
 | `--ink-soft` | `#5b4630` | descriptions, secondary text |
-| `--ink-faint` | `#6b5536` | clients line, meta (4.5:1 on parchment) |
+| `--ink-faint` | `#5d482e` | clients line, meta (4.5:1, also at the darker edge of the parchment) |
 | `--rule` | `#c9b083` | rules, borders on parchment |
 | `--gold`, `--gold-hi`, `--gold-lo` | `#b8892f`, `#e8c66e`, `#6b4a14` | icon rims (bevel: hi top-left, lo bottom-right), current tab, current book |
 | `--title` | `#7a2a1a` | titles in Marcellus SC |
-| `--link` | `#8a2c12` | links in the README |
+| `--link` | `#78250e` | links in the README |
 | `--yellow` | `#ffd100` | button text, focus ring |
 
 ## Type
@@ -90,8 +90,8 @@ belongs to the game's world; the README column inside a leaf stays a calm readin
   what the open one is: not released yet, or older. Honest before handsome: nothing released says so.
 - **Marks of the next version**: what came has a green line under it and a green ground, what went is struck through in
   red; line and colour both tell. In the menu a small *New* (green) or *Changed* after the page's name.
-- **Picture slider**: before and after on top of each other, a gold line with a round grip to drag (a native range
-  input, so the arrow keys work too). Pictures of different sizes stand next to each other instead.
+- **Picture slider**: before and after on top of each other, a gold line with a round grip (a native range
+  input). It follows the mouse; a finger drags or taps it, and the arrow keys move it. Pictures of different sizes stand next to each other instead.
 - **Button icons**: Octicons (GitHub mark, issue, history) and the CurseForge anvil before the label, in the button's
   yellow with its text shadow; buttons without an icon stay text only.
 - **External links**: a text link that leaves the site ends in a small drawn arrow up and out

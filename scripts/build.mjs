@@ -312,7 +312,8 @@ const compare = (before, after) => templates.compared(before, after);
 /** The same page with what changed since the release marked; without marks when that cannot be done. */
 function changes(was, now, what) {
   try {
-    return diff(was, now, compare);
+    // What the line and the colour say, for who has the page read out.
+    return diff(was, now, compare).replace(/<(ins|del)>/g, (mark, tag) => `${mark}<span class="said">${tag === 'ins' ? 'added: ' : 'removed: '}</span>`);
   } catch (err) {
     console.warn(`::warning::${what}: ${err.message}`);
     return now;

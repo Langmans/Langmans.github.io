@@ -71,7 +71,7 @@
 
 [data-skin="elvui"] .topbar > .books a:hover { border-color: var(--accent); }
 
-[data-skin="elvui"] .topbar > .books a[aria-current] { color: #fff; background: var(--accent); border-color: var(--line); }
+[data-skin="elvui"] .topbar > .books a[aria-current] { color: #fff; background: #1474b8; border-color: var(--line); } /* a shade darker, so white reads on it */
 
 [data-skin="ellesmere"] .topbar > .books a[aria-current] { color: #fff; background: none; border-color: transparent; box-shadow: inset 0 -2px var(--accent); }
 
@@ -139,7 +139,7 @@
 
 [data-skin] .views button:hover { background: var(--field); color: var(--accent-text); }
 
-[data-skin="elvui"] .views button[aria-pressed="true"] { color: #fff; background: var(--accent); }
+[data-skin="elvui"] .views button[aria-pressed="true"] { color: #fff; background: #1474b8; }
 
 [data-skin="ellesmere"] .views button[aria-pressed="true"] { color: #06231b; background: var(--accent); font-weight: 700; }
 
@@ -219,3 +219,6 @@
 @media (max-width: 60rem) {
   [data-skin] .toc { border-color: var(--line); border-radius: var(--round); box-shadow: none; }
 }
+
+/* GitHub's own colour for it is made for a light page. */
+[data-skin] .readme .markdown-body .markdown-alert-title { color: var(--accent-text); }
