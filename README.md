@@ -57,7 +57,7 @@ GitHub's markdown endpoint, linked in the top bar after the books.
 ```sh
 GITHUB_TOKEN=$(gh auth token) node scripts/build.mjs
 node scripts/serve.mjs   # http://127.0.0.1:4173/
-node --test scripts/     # the marks
+node --test scripts/diff.test.mjs     # the marks
 ```
 
 Without a token GitHub allows 60 requests an hour, too few for a full build.

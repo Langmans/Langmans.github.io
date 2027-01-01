@@ -1,4 +1,4 @@
-// Run: node --test scripts/
+// Run: node --test scripts/diff.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { diff, parse } from './diff.mjs';
