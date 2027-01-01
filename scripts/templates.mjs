@@ -822,7 +822,7 @@ const LIGHTBOX = `<dialog class="lightbox" aria-label="Image">
   const big = caption.before(document.createElement('img')) ?? caption.previousElementSibling;
   const zoomable = (img) => {
     const a = img.closest('a');
-    return !a || a.getAttribute('href') === img.getAttribute('src');
+    return !a || [img.getAttribute('src'), img.previousElementSibling?.getAttribute('srcset')].includes(a.getAttribute('href'));
   };
   document.querySelectorAll('.readme img').forEach((img) => zoomable(img) && img.classList.add('zoomable'));
   document.querySelector('.readme')?.addEventListener('click', (e) => {
@@ -851,6 +851,14 @@ const PICTURES = `<script>
 (() => {
   const ROW = 'p:has(> a.picture + a.picture)';
   const choices = [];
+  // A picture that moves stands in a <picture>, with its still for who wants less motion.
+  const moving = (img) => img.closest('picture')?.querySelector('source');
+  const addressOf = (img) => new URL(moving(img)?.getAttribute('srcset') ?? img.src, location.href).href;
+  const show = (img, url) => {
+    const source = moving(img);
+    if (source) source.srcset = url;
+    img.src = source ? url.replace(/\\.svg(?=#|$)/, '.still.svg') : url;
+  };
   document.querySelectorAll('.readme ' + ROW).forEach((row) => {
     if (row.previousElementSibling?.matches('.picture-choices, ' + ROW)) return;
     const img = row.previousElementSibling?.querySelector('img');
@@ -862,7 +870,7 @@ const PICTURES = `<script>
     const controls = document.createElement('div');
     controls.className = 'picture-choices';
     row.before(controls);
-    let file = shown.src.split('#')[0];
+    let file = addressOf(shown).split('#')[0];
     const parts = [];
     for (let line = row; line?.matches(ROW);) {
       const links = [...line.querySelectorAll('a.picture')];
@@ -882,10 +890,10 @@ const PICTURES = `<script>
           option.selected = true;
           if (!isPart) file = option.value;
           const part = parts.length ? '#' + parts.map((one) => one.value).join('-') : '';
-          shown.src = file + part;
-          if (both && isPart) img.src = img.src.split('#')[0] + part;
+          show(shown, file + part);
+          if (both && isPart) show(img, addressOf(img).split('#')[0] + part);
           if (both && !isPart) both.classList.add('single');
-          if (around) around.href = img.src;
+          if (around) around.href = file + part;
         },
       });
       label.append(name, select);

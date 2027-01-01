@@ -13,6 +13,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { diff } from './diff.mjs';
 import { isVersion, newest } from './releases.mjs';
+import { still, stillWebp } from './still.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, '_site');
@@ -379,6 +380,26 @@ function keep(url, file) {
   return kept.get(file);
 }
 
+/** Whether a picture moves. If so its still goes next to it, as name.still.svg. */
+const stillOf = once(async (file) => {
+  const bytes = await readFile(file).catch(() => null);
+  const calm = bytes && (file.endsWith('.webp') ? stillWebp(bytes) : still(bytes.toString('utf8')));
+  if (calm) await writeFile(file.replace(/(?=\.\w+$)/, '.still'), calm);
+  return Boolean(calm);
+});
+
+/**
+ * Writes a page. A picture on it that moves does so only for who has not asked for less motion; anybody else, and a
+ * browser that does not say, gets its still.
+ */
+async function writePage(file, html) {
+  const place = (src) => path.join(path.dirname(file), decodeURIComponent(src.split('#')[0]));
+  const pictures = [...new Set([...html.matchAll(/<img[^>]*\ssrc="([^":]+\.(?:svg|webp)(?:#[^"]*)?)"|<a[^>]*\shref="([^":]+\.(?:svg|webp)(?:#[^"]*)?)"[^>]*class="picture"/g)].map(([, src, href]) => src ?? href))];
+  const moving = new Set((await Promise.all(pictures.map(async (src) => (await stillOf(place(src))) && src))).filter(Boolean));
+  await writeFile(file, html.replace(/<img([^>]*)\ssrc="([^"]+)"([^>]*)>/g, (img, before, src, after) => (moving.has(src)
+    ? `<picture><source media="(prefers-reduced-motion: no-preference)" srcset="${src}"><img${before} src="${src.replace(/(?=\.\w+(?:#|$))/, '.still')}"${after}></picture>` : img)));
+}
+
 async function download(url, file) {
   const res = await fetchAgain(url);
   if (!res.ok) throw new Error(`${url}: ${res.status}`);
@@ -416,7 +437,7 @@ async function buildPage(page) {
   const dir = path.join(out, page.path);
   await mkdir(dir, { recursive: true });
   const icon = await fetchIcon(page.icon ?? 'inv_misc_questionmark');
-  await writeFile(path.join(dir, 'index.html'), templates.articlePage(site, { ...page, icon }, html, headingsOf(html)));
+  await writePage(path.join(dir, 'index.html'), templates.articlePage(site, { ...page, icon }, html, headingsOf(html)));
   console.log(`${page.path}: page`);
 }
 
@@ -504,17 +525,17 @@ async function buildRepo(name, section, group) {
     await mkdir(dir, { recursive: true });
     // The project page itself is written once every repo is known: a library's page
     // lists who embeds it, and that comes from the other repos' .pkgmeta.
-    pending.push(() => writeFile(path.join(dir, 'index.html'), templates.repoPage(site, section, group, { ...about, usedBy: info.usedBy }, version.readme?.marked ?? empty)));
+    pending.push(() => writePage(path.join(dir, 'index.html'), templates.repoPage(site, section, group, { ...about, usedBy: info.usedBy }, version.readme?.marked ?? empty)));
     for (const doc of version.docs) {
       await mkdir(path.join(dir, doc.url), { recursive: true });
-      await writeFile(path.join(dir, doc.url, 'index.html'), templates.docPage(site, section, about, doc));
+      await writePage(path.join(dir, doc.url, 'index.html'), templates.docPage(site, section, about, doc));
     }
   }
   // CHANGELOG.md gets a page of its own at <name>/changes/, its versions as the contents.
   if (changelog) {
     const text = await toOurPages(changelog.replace(/(id|href)="(#?)user-content-/g, '$1="$2'), '../../', name);
     await mkdir(path.join(out, name, 'changes'), { recursive: true });
-    await writeFile(path.join(out, name, 'changes', 'index.html'), templates.changesPage(site, section, info, text, headingsOf(text)));
+    await writePage(path.join(out, name, 'changes', 'index.html'), templates.changesPage(site, section, info, text, headingsOf(text)));
   }
   console.log(`${name}: ${versions.map((v) => `${v.kind === 'next' ? 'next' : v.ref} (${v.docs.length} doc pages${v.kind === 'next' ? `, ${v.docs.filter((d) => d.change).length} differ` : ''})`).join(', ')}`);
   return info;
@@ -553,7 +574,7 @@ await Promise.all(pending.map((write) => write()));
 for (const section of sections) {
   const dir = path.join(out, section.path);
   await mkdir(dir, { recursive: true });
-  await writeFile(path.join(dir, 'index.html'), templates.indexPage(site, sections, section));
+  await writePage(path.join(dir, 'index.html'), templates.indexPage(site, sections, section));
 }
 for (const page of site.pages ?? []) await buildPage(page);
 await writeFile(path.join(out, '404.html'), templates.notFoundPage(site, infos.map((info) => info.name)));

@@ -780,11 +780,14 @@ a.addon:hover { background: var(--parchment); border-color: var(--gold-lo); }
 .readme :is(ins, del) { position: relative; } /* keeps .said inside a table that scrolls */
 .readme ins { color: inherit; background: var(--came-ground); text-decoration: underline 2px var(--came); text-underline-offset: .18em; }
 .readme del { color: var(--went); background: var(--went-ground); text-decoration: line-through 1px; }
-.readme ins:has(> img, > a > img) { display: inline-block; outline: 2px solid var(--came); outline-offset: 3px; }
+.readme ins:has(> img, > a > img, picture) { display: inline-block; outline: 2px solid var(--came); outline-offset: 3px; }
 .readme del + ins { margin-left: .25em; }
 .readme del img { opacity: .45; }
 .no-changes .readme ins { background: none; text-decoration: none; outline: none !important; }
 .no-changes [data-gone], .no-changes .readme del, .no-changes .compare-before, .no-changes .compare > input, .no-changes .compare small { display: none; }
+
+/* A picture that moves, or its still. */
+.readme picture { display: contents; }
 
 /* A picture in two versions. */
 .compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; position: relative; }

@@ -12,6 +12,7 @@ there, fetches from GitHub:
 |---|---|
 | The page body | `README.md`, already rendered to HTML by the GitHub API |
 | Images | relative images in the README, copied next to the page |
+| Moving pictures | an SVG with `<animate>` in it, or an animated WebP, moves only for who has not asked for less motion (`prefers-reduced-motion: no-preference`). Anybody else gets a still, `<name>.still.svg`, that `scripts/still.mjs` makes: an SVG at a moment at which much is to be seen, a WebP its first picture |
 | Sounds | a relative link to an `.ogg` becomes a play button; in a table row with a picture it shows its own wave, cut out of that picture |
 | Films | a picture that links to an `.mp4` in one of our releases plays on the page, in [Video.js 10](https://videojs.org) from jsDelivr. `assets/films.css` has a skin per film, by the name of its file: the colours and the font of the player, and the frame around it |
 | Choices under a picture | lines of links right under it, `Look: [Calm](calm.svg) · [Bands](bands.svg)`, become dropdowns that change it; links that differ by what follows the `#` choose a part of one file |
@@ -61,7 +62,7 @@ GitHub's markdown endpoint, linked in the top bar after the books.
 ```sh
 GITHUB_TOKEN=$(gh auth token) node scripts/build.mjs
 node scripts/serve.mjs   # http://127.0.0.1:4173/
-node --test scripts/diff.test.mjs     # the marks
+node --test scripts/diff.test.mjs scripts/still.test.mjs
 ```
 
 Without a token GitHub allows 60 requests an hour, too few for a full build.
