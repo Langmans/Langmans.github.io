@@ -86,6 +86,12 @@ belongs to the game's world; the README column inside a leaf stays a calm readin
   still opens the file.
 - **Changes page**: the project's CHANGELOG.md as a leaf of its own under the project page,
   same head (icon and name keep their view-transition names), versions as the contents.
+- **Version bar**: under the project's head, a thin frame per version, the open one with a gold edge, and one line on
+  what the open one is: not released yet, or older. Honest before handsome: nothing released says so.
+- **Marks of the next version**: what came has a green line under it and a green ground, what went is struck through in
+  red; line and colour both tell. In the menu a small *New* (green) or *Changed* after the page's name.
+- **Picture slider**: before and after on top of each other, a gold line with a round grip to drag (a native range
+  input, so the arrow keys work too). Pictures of different sizes stand next to each other instead.
 - **Button icons**: Octicons (GitHub mark, issue, history) and the CurseForge anvil before the label, in the button's
   yellow with its text shadow; buttons without an icon stay text only.
 - **External links**: a text link that leaves the site ends in a small drawn arrow up and out

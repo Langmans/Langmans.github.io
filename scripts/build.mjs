@@ -11,7 +11,8 @@
 import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { newest } from './releases.mjs';
+import { diff } from './diff.mjs';
+import { isVersion, newest } from './releases.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const out = path.join(root, '_site');
@@ -33,6 +34,43 @@ async function api(endpoint, accept = 'application/vnd.github+json') {
   if (!res.ok) throw new Error(`${endpoint}: ${res.status} ${await res.text()}`);
   return accept.includes('html') ? res.text() : res.json();
 }
+
+/** A function that does its work once per set of arguments (names and refs). */
+function once(work) {
+  const known = new Map();
+  return (...args) => {
+    const key = args.join('\n');
+    if (!known.has(key)) known.set(key, work(...args));
+    return known.get(key);
+  };
+}
+
+const rawUrl = (name, ref, file) => `https://raw.githubusercontent.com/${owner}/${name}/${encodeURIComponent(ref)}/${file.split('/').map(encodeURIComponent).join('/')}`;
+
+/** The files of a repo at a branch or a tag, in the order of their names, each with the hash of what is in it. */
+const treeOf = once(async (name, ref) => {
+  const tree = await api(`/repos/${owner}/${name}/git/trees/${encodeURIComponent(ref)}?recursive=1`);
+  return new Map((tree?.tree ?? []).filter((e) => e.type === 'blob').map((e) => [e.path, e.sha]).sort(([a], [b]) => (a < b ? -1 : 1)));
+});
+
+/** A markdown file as GitHub renders it. The same text in two versions is asked for once. */
+const renders = new Map();
+async function render(name, ref, file) {
+  const sha = (await treeOf(name, ref)).get(file);
+  if (!sha) return null;
+  const key = `${name}/${file}@${sha}`;
+  if (!renders.has(key)) renders.set(key, api(`/repos/${owner}/${name}/contents/${encodeURI(file)}?ref=${encodeURIComponent(ref)}`, 'application/vnd.github.html+json'));
+  return renders.get(key);
+}
+
+/** A repo with its releases, newest first, and the ref its normal page describes: the newest release, else the branch. */
+const repoOf = once(async (name) => {
+  const [repo, all] = await Promise.all([api(`/repos/${owner}/${name}`), api(`/repos/${owner}/${name}/releases?per_page=100`)]);
+  if (!repo) return null;
+  const releases = (all ?? []).filter((r) => !r.draft && isVersion(r.tag_name));
+  const release = newest(releases);
+  return { ...repo, releases, release, ref: release?.tag_name ?? repo.default_branch };
+});
 
 const escapeHtml = (s) =>
   String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
@@ -62,21 +100,17 @@ const hiddenOptional = (dep) =>
  * the sites it is published on. Every .toc in the repo root counts; the first
  * value of a field wins.
  */
-const tocs = new Map();
-function readTocs(name) {
-  if (!tocs.has(name)) tocs.set(name, parseTocs(name));
-  return tocs.get(name);
-}
+const readTocs = once(parseTocs);
 
-async function parseTocs(name) {
-  const listing = (await api(`/repos/${owner}/${name}/contents/`)) ?? [];
+async function parseTocs(name, ref) {
+  const listing = [...(await treeOf(name, ref)).keys()].filter((file) => /^[^/]+\.toc$/.test(file));
   const fields = {};
   const clients = new Set();
   const required = new Set();
   const optional = new Set();
   const recommended = new Set();
-  for (const entry of listing.filter((e) => e.type === 'file' && e.name.endsWith('.toc'))) {
-    const text = await (await fetch(entry.download_url)).text();
+  for (const file of listing) {
+    const text = await (await fetchAgain(rawUrl(name, ref, file))).text();
     for (const [, key, value] of text.matchAll(/^##\s*([\w-]+)\s*:\s*(.+?)\s*$/gm)) {
       // Dependency lists are comma separated; a folder name may hold spaces ("LFG - How It Should Be").
       const list = () => value.split(',').map((d) => d.trim()).filter(Boolean);
@@ -115,9 +149,10 @@ async function parseTocs(name) {
  * come from one repo (Ace3's AceAddon, AceDB, ...) are shown once, under the repo's
  * name; one of our own libraries links to its page on this site.
  */
-async function readLibraries(name, branch) {
-  const res = await fetch(`https://raw.githubusercontent.com/${owner}/${name}/${branch}/.pkgmeta`);
-  if (!res.ok) return [];
+async function readLibraries(name, ref) {
+  if (!(await treeOf(name, ref)).has('.pkgmeta')) return [];
+  const res = await fetchAgain(rawUrl(name, ref, '.pkgmeta'));
+  if (!res.ok) throw new Error(`${name} .pkgmeta: ${res.status}`);
   const block = /^externals:\s*\n((?:[ \t]+.*\n?|\s*\n)*)/m.exec(await res.text())?.[1] ?? '';
   const libs = [];
   for (const [, key, inline, rest] of block.matchAll(/^ {2}([^\s#:][^:]*):[ \t]*(\S*)[ \t]*\n((?: {4}.*\n?)*)/gm)) {
@@ -174,18 +209,25 @@ const FILM = /<a[^>]*\shref="([^"]+\.mp4)"[^>]*>\s*<img[^>]*\ssrc="([^"]+)"[^>]*
 
 /** Where a markdown file under docs/ has its page, seen from the project's page: docs/01-layout/. */
 const docUrl = (file) => `${file.replace(/\.md$/i, '')}/`;
+/** The folder of what is not released yet, seen from the project's page. */
+const NEXT = 'next/';
 const isDoc = (file) => /^docs\/.+\.md$/i.test(file);
 
-/** Per repo with a page here, which of its files have one, and where, seen from the project's page. */
-const pages = new Map();
-function pagesOf(name) {
-  if (!pages.has(name)) {
-    pages.set(name, listFiles(name, 'HEAD').then((files) => new Map(files
-      .filter((file) => file === 'README.md' || file === 'CHANGELOG.md' || isDoc(file))
-      .map((file) => [file, isDoc(file) ? docUrl(file) : file === 'README.md' ? '' : 'changes/']))));
-  }
-  return pages.get(name);
-}
+/**
+ * Per repo with a page here, which of its files have one, and where, seen from the project's page. What is not released
+ * yet is under next/.
+ */
+const pagesOf = once(async (name) => {
+  const repo = await repoOf(name);
+  if (!repo) return new Map();
+  const [now, next] = await Promise.all([treeOf(name, repo.ref), treeOf(name, repo.default_branch)]);
+  const places = new Map();
+  for (const file of next.keys()) if (isDoc(file)) places.set(file, `${NEXT}${docUrl(file)}`);
+  for (const file of now.keys()) if (isDoc(file)) places.set(file, docUrl(file));
+  places.set('README.md', '');
+  if (next.has('CHANGELOG.md')) places.set('CHANGELOG.md', 'changes/');
+  return places;
+});
 
 /** A link to one of our repos on GitHub, or to a file in it: the repo, the file and the heading. */
 const OUR_LINK = new RegExp(`(<a[^>]*\\s)href="(https://github\\.com/${owner}/([^/"#?]+)/?(?:blob/[^/"]+/([^"#?]+))?(#[^"]*)?)"`, 'gi');
@@ -208,74 +250,100 @@ async function toOurPages(html, base, name) {
 }
 
 /**
- * Makes a rendered markdown file of a repo work on this site. `file` is its path in the
- * repo, `docs` the files under docs/ that have a page here. Images are copied next to the
- * project's page at their repo path; `copied` holds those that already were. So are sounds a
- * page links to (.ogg), and their links get the class the player listens to, and pictures it links
- * to by a word, whose links become a choice under the picture above them. A picture that links to a film (.mp4) in one of our
- * releases becomes that film, to play on the page.
+ * Makes a rendered markdown file of a repo work on this site. `file` is its path in the repo, `version` the version it is
+ * of: its ref, the files at that ref (`tree`) and the folder its pages are in (`dir`); `from` is the folder it is shown in
+ * when that is another one. Images are copied next to the project's page at their repo path, and those that differ from
+ * the normal page's into the folder of their version. So are sounds a page links to (.ogg), and their links get the class
+ * the player listens to, and pictures it links to by a word, whose links become a choice under the picture above them. A
+ * picture that links to a film (.mp4) in one of our releases becomes that film, to play on the page.
  */
-async function localize(html, { name, branch, file, docs, copied }) {
-  // The page's way back to the project's page, and the folder relative links start from.
+async function localize(html, { name, file, version, from = version.dir }) {
+  const { ref, tree, root: main } = version;
+  // The page's way back to the folder of its version, and the folder relative links start from.
   const up = isDoc(file) ? '../'.repeat(docUrl(file).split('/').length - 1) : '';
+  const back = from ? '../' : '';
   const folder = path.posix.dirname(file);
   const inRepo = (url) => repoPath(url.startsWith('/') ? url : `${folder}/${url}`);
+  const copied = new Map(); // a file in the repo, and its place seen from the folder of the version
   const files = [...html.matchAll(/<img[^>]*\ssrc="([^"]+)"|<a[^>]*\shref="([^"]+\.(?:ogg|svg|webp|png)(?:#[^"]*)?)"/g)];
   await Promise.all(files.map(async ([, image, linked]) => {
     const src = image ?? linked;
     const target = isRepoRelative(src) && inRepo(src);
-    if (!target) return;
-    if (!copied.has(target)) {
-      copied.set(target, download(`https://raw.githubusercontent.com/${owner}/${name}/${branch}/${encodeURI(target)}`, path.join(out, name, target)));
+    if (!target || !tree.has(target)) {
+      if (target && image) console.warn(`::warning::${name} ${ref}: ${file} shows ${target}, which is not there`);
+      return;
     }
-    await copied.get(target);
+    const dir = main.get(target) === tree.get(target) ? '' : version.dir;
+    copied.set(target, `${dir === from ? '' : back}${dir === from ? '' : dir}${target}`);
+    await keep(rawUrl(name, ref, target), path.join(out, name, dir, target));
   }));
   html = html.replace(/(<img[^>]*\ssrc=")([^"]+)"/g, (m, pre, src) =>
-    isRepoRelative(src) && copied.has(inRepo(src)) ? `${pre}${up}${inRepo(src)}"` : m);
+    isRepoRelative(src) && copied.has(inRepo(src)) ? `${pre}${up}${copied.get(inRepo(src))}"` : m);
 
   const films = [...html.matchAll(FILM)].filter(([, url]) => url.startsWith(`https://github.com/${owner}/`));
   await Promise.all(films.map(async ([link, url, image]) => {
     const target = `films/${path.posix.basename(url)}`;
-    if (!copied.has(target)) copied.set(target, download(url, path.join(out, name, target)));
-    await copied.get(target);
+    await keep(url, path.join(out, name, target));
     const alt = /\salt="([^"]*)"/.exec(link)?.[1] ?? '';
-    html = html.replace(link, templates.film({ name: path.posix.basename(url, '.mp4'), src: `${up}${target}`, poster: image, alt }));
+    html = html.replace(link, templates.film({ name: path.posix.basename(url, '.mp4'), src: `${up}${back}${target}`, poster: image, alt }));
   }));
 
-  const blob = `https://github.com/${owner}/${name}/blob/${branch}/`;
+  const blob = `https://github.com/${owner}/${name}/blob/${ref}/`;
+  const anyBlob = new RegExp(`^https://github\\.com/${owner}/${name}/blob/[^/]+/`);
   html = html.replace(/(<a[^>]*\shref=")([^"]+)"(?=([^>]*>\s*<img)?)/g, (m, pre, href, picture) => {
-    const target = href.startsWith(blob) ? repoPath(href.slice(blob.length)) : isRepoRelative(href) ? inRepo(href) : null;
+    const target = anyBlob.test(href) ? repoPath(href.replace(anyBlob, '')) : isRepoRelative(href) ? inRepo(href) : null;
     if (!target) return m;
     const hash = href.includes('#') ? href.slice(href.indexOf('#')) : '';
-    if (copied.has(target)) return `${pre}${up}${target}${hash}"${target.endsWith('.ogg') ? ' class="sound"' : picture ? '' : ' class="picture"'}`;
-    if (docs.has(target)) return `${pre}${up}${docUrl(target)}${hash}"`;
+    if (copied.has(target)) return `${pre}${up}${copied.get(target)}${hash}"${target.endsWith('.ogg') ? ' class="sound"' : picture ? '' : ' class="picture"'}`;
+    if (isDoc(target) && tree.has(target)) return `${pre}${up}${docUrl(target)}${hash}"`;
     if (target === 'README.md' && up) return `${pre}${up}${hash}"`;
+    if (target === 'CHANGELOG.md') return `${pre}${up}${back}changes/${hash}"`;
     return `${pre}${blob}${encodeURI(target)}${hash}"`;
   });
 
   // GitHub prefixes heading and footnote ids with user-content- and fixes the
   // links up with its own script; drop the prefix so plain #anchors work.
-  return toOurPages(html.replace(/(id|href)="(#?)user-content-/g, '$1="$2'), `${up}../`, name);
+  return toOurPages(html.replace(/(id|href)="(#?)user-content-/g, '$1="$2'), `${up}${back}../`, name);
 }
 
-/** The files of a repo, in the order of their names. */
-async function listFiles(name, branch) {
-  const tree = await api(`/repos/${owner}/${name}/git/trees/${branch}?recursive=1`);
-  return (tree?.tree ?? []).filter((e) => e.type === 'blob').map((e) => e.path).sort();
+/** A picture in both versions, for the slider (templates.mjs). */
+const compare = (before, after) => templates.compared(before, after);
+
+/** The same page with what changed since the release marked; without marks when that cannot be done. */
+function changes(was, now, what) {
+  try {
+    return diff(was, now, compare);
+  } catch (err) {
+    console.warn(`::warning::${what}: ${err.message}`);
+    return now;
+  }
 }
 
-/** The markdown files under a repo's docs/. */
-const listDocs = async (name, branch) => (await listFiles(name, branch)).filter(isDoc);
-
-/** Renders the files under docs/; each has its path, title (its own h1), HTML and headings. */
-async function renderDocs(name, branch, files, copied) {
-  const docs = new Set(files);
-  return Promise.all(files.map(async (file) => {
-    const raw = await api(`/repos/${owner}/${name}/contents/${encodeURI(file)}?ref=${branch}`, 'application/vnd.github.html+json');
-    const html = await localize(raw, { name, branch, file, docs, copied });
-    const title = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1].replace(/<[^>]+>/g, '').trim();
-    return { file, url: docUrl(file), title: title || path.posix.basename(file, '.md'), html, headings: headingsOf(html) };
-  }));
+/**
+ * The README and the pages under docs/ of a version, ready to show. `since` is the version to mark the differences
+ * with: a page then has a `change`, "new" or "changed", when it differs, and `gone` names the pages that went.
+ */
+async function pagesAt(name, version, since) {
+  const page = async (file) => {
+    const html = await localize(await render(name, version.ref, file), { name, file, version });
+    if (!since) return { html, marked: html };
+    if (!since.tree.has(file)) return { html, marked: html, change: 'new' };
+    const was = await localize(await render(name, since.ref, file), { name, file, version: { ...since, ref: since.ref }, from: version.dir });
+    // A link to the file on GitHub names the version; that is no change.
+    const marked = changes(was.replaceAll(`/blob/${since.ref}/`, `/blob/${version.ref}/`), html, `${name} ${file}`);
+    return { html, marked, change: /<(ins|del)>|class="compare"/.test(marked) ? 'changed' : undefined };
+  };
+  const files = [...version.tree.keys()].filter(isDoc);
+  const [readme, ...docs] = await Promise.all([version.tree.has('README.md') ? page('README.md') : null, ...files.map(page)]);
+  return {
+    readme,
+    docs: docs.map(({ html, marked, change }, i) => {
+      const title = /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1].replace(/<[^>]+>/g, '').trim();
+      const file = files[i];
+      return { file, url: docUrl(file), title: title || path.posix.basename(file, '.md'), html: marked, headings: headingsOf(html), change };
+    }),
+    gone: since ? [...since.tree.keys()].filter((file) => isDoc(file) && !version.tree.has(file)) : [],
+  };
 }
 
 /**
@@ -299,8 +367,15 @@ async function projectIcon(name, branch, own) {
   const given = own ?? site.icons?.[name] ?? 'inv_misc_questionmark';
   if (!given.includes('/')) return fetchIcon(given);
   const file = `icons/${name}${path.posix.extname(given)}`;
-  await download(`https://raw.githubusercontent.com/${owner}/${name}/${branch}/${encodeURI(given)}`, path.join(out, file));
+  await download(rawUrl(name, branch, given), path.join(out, file));
   return file;
+}
+
+/** Downloads a file to a place once, for every page that shows it. */
+const kept = new Map();
+function keep(url, file) {
+  if (!kept.has(file)) kept.set(file, download(url, file));
+  return kept.get(file);
 }
 
 async function download(url, file) {
@@ -346,77 +421,101 @@ async function buildPage(page) {
 
 /** The addons of the box, one of ours with the icon its own toc names. */
 const withIcons = (addons) =>
-  Promise.all(addons.map(async (a) => (a.page ? { ...a, icon: await fetchIcon((await readTocs(a.page)).icon ?? site.icons?.[a.page]) } : a)));
+  Promise.all(addons.map(async (a) => (a.page ? { ...a, icon: await fetchIcon((await readTocs(a.page, 'HEAD')).icon ?? site.icons?.[a.page]) } : a)));
+
+const OLDER = 5; // releases that keep their own pages, next to the newest one
+
+/** The releases with pages of their own: the stable ones, and the betas of what has no stable release after them. */
+function releasesToShow({ releases, release }) {
+  const at = releases.indexOf(release);
+  return releases.filter((r, i) => r === release || !r.prerelease || i < at || release.prerelease).slice(0, OLDER + 1);
+}
 
 async function buildRepo(name, section, group) {
-  const repo = await api(`/repos/${owner}/${name}`);
+  const repo = await repoOf(name);
   if (!repo) {
     console.warn(`::warning::${owner}/${name} not found, left out`);
     return null;
   }
-  const branch = repo.default_branch;
-  const [readme, changelog, releases, toc, libraries, docFiles] = await Promise.all([
-    api(`/repos/${owner}/${name}/readme`, 'application/vnd.github.html+json'),
-    api(`/repos/${owner}/${name}/contents/CHANGELOG.md`, 'application/vnd.github.html+json'),
-    api(`/repos/${owner}/${name}/releases?per_page=10`),
-    readTocs(name),
-    readLibraries(name, branch),
-    listDocs(name, branch),
-  ]);
-  const dir = path.join(out, name);
-  const copied = new Map();
-  const html = await localize(
-    readme ?? `<article class="markdown-body"><h1>${escapeHtml(name)}</h1><p>${escapeHtml(repo.description)}</p></article>`,
-    { name, branch, file: 'README.md', docs: new Set(docFiles), copied });
-  const docs = await renderDocs(name, branch, docFiles, copied);
+  const { default_branch: branch, release } = repo;
+  const root = await treeOf(name, repo.ref);
+  const at = async (ref, dir, kind) => ({ ref, dir, kind, root, tree: await treeOf(name, ref) });
+  // What an addon's pages on other sites and its icon are is the same for every version; a release may not know them yet.
+  const [changelog, known, normal] = await Promise.all([render(name, branch, 'CHANGELOG.md'), readTocs(name, branch), at(repo.ref, '', release ? 'newest' : 'unreleased')]);
+  const versions = [{ ...normal, ...await pagesAt(name, normal) }];
+  if (release) {
+    const next = await at(branch, NEXT, 'next');
+    const pages = await pagesAt(name, next, normal);
+    if (pages.readme?.change || pages.gone.length || pages.docs.some((d) => d.change)) versions.unshift({ ...next, ...pages });
+    for (const old of releasesToShow(repo)) {
+      if (old === release) continue;
+      const version = await at(old.tag_name, `${encodeURIComponent(old.tag_name)}/`, old.prerelease ? 'beta' : 'older');
+      versions.push({ ...version, url: old.html_url, ...await pagesAt(name, version) });
+    }
+  }
+  const index = versions.map((v) => ({ dir: v.dir, kind: v.kind, label: v.kind === 'next' ? 'Next version' : v.ref, files: new Set(v.docs.map((d) => d.file)) }));
 
-  const headings = headingsOf(html);
-  const release = newest(releases);
-
-  const info = {
+  const shared = {
     name,
     description: repo.description ?? '',
     url: repo.html_url,
     updated: repo.pushed_at?.slice(0, 10),
-    release: release?.tag_name ?? null,
-    releaseUrl: release?.html_url ?? null,
-    clients: toc.clients,
-    integrations: toc.integrations,
-    category: toc.category,
-    libraries,
-    requires: await withIcons(toc.requires),
-    optional: await withIcons(toc.optional),
-    recommended: await withIcons(toc.recommended),
-    // A page per module, and the rest of docs/. Deeper folders (a generated API) are
-    // reached through the links in the pages themselves.
-    modules: docs.filter((d) => /^docs\/modules\/[^/]+$/.test(d.file)),
-    docs: docs.filter((d) => /^docs\/[^/]+$/.test(d.file)),
-    icon: await projectIcon(name, branch, toc.icon),
-    links: [
-      // Who has no page on CurseForge has the files with its release.
-      ...(release && !toc.links.some((l) => l.label === 'CurseForge') ? [{ label: 'Download', url: release.html_url }] : []),
-      { label: 'GitHub', url: repo.html_url },
-      ...(repo.has_issues ? [{ label: 'Issues', url: `${repo.html_url}/issues` }] : []),
-      ...(changelog ? [{ label: 'Changes', url: 'changes/' }] : []),
-      ...toc.links,
-    ],
-    headings,
+    category: known.category,
+    recommended: await withIcons(known.recommended),
+    icon: await projectIcon(name, branch, known.icon),
+    versions: index,
+    released: Boolean(release),
   };
-  await mkdir(dir, { recursive: true });
-  // The project page itself is written once every repo is known: a library's page
-  // lists who embeds it, and that comes from the other repos' .pkgmeta.
-  pending.push(() => writeFile(path.join(dir, 'index.html'), templates.repoPage(site, section, group, info, html)));
+  let info;
+  for (const [i, version] of versions.entries()) {
+    const [toc, libraries] = await Promise.all([readTocs(name, version.ref), readLibraries(name, version.ref)]);
+    const shown = version.kind === 'next' ? null : { tag: version.ref, url: version.url ?? release?.html_url };
+    const about = {
+      ...shared,
+      version: index[i],
+      ref: version.ref,
+      gone: version.gone,
+      release: release && shown ? shown.tag : null,
+      releaseUrl: release && shown ? shown.url : null,
+      clients: toc.clients,
+      integrations: toc.integrations,
+      libraries,
+      requires: await withIcons(toc.requires),
+      optional: await withIcons(toc.optional),
+      // A page per module, and the rest of docs/. Deeper folders (a generated API) are
+      // reached through the links in the pages themselves.
+      modules: version.docs.filter((d) => /^docs\/modules\/[^/]+$/.test(d.file)),
+      docs: version.docs.filter((d) => /^docs\/[^/]+$/.test(d.file)),
+      links: [
+        // Who has no page on CurseForge has the files with its release.
+        ...(release && shown && !known.links.some((l) => l.label === 'CurseForge') ? [{ label: 'Download', url: shown.url }] : []),
+        { label: 'GitHub', url: repo.html_url },
+        ...(repo.has_issues ? [{ label: 'Issues', url: `${repo.html_url}/issues` }] : []),
+        ...(changelog ? [{ label: 'Changes', url: `${version.dir ? '../' : ''}changes/` }] : []),
+        ...known.links,
+      ],
+    };
+    if (!version.dir) info = about;
+    const dir = path.join(out, name, decodeURIComponent(version.dir));
+    const empty = `<article class="markdown-body"><h1>${escapeHtml(name)}</h1><p>${escapeHtml(repo.description)}</p></article>`;
+    about.headings = headingsOf(version.readme?.html ?? '');
+    about.change = version.readme?.change;
+    await mkdir(dir, { recursive: true });
+    // The project page itself is written once every repo is known: a library's page
+    // lists who embeds it, and that comes from the other repos' .pkgmeta.
+    pending.push(() => writeFile(path.join(dir, 'index.html'), templates.repoPage(site, section, group, { ...about, usedBy: info.usedBy }, version.readme?.marked ?? empty)));
+    for (const doc of version.docs) {
+      await mkdir(path.join(dir, doc.url), { recursive: true });
+      await writeFile(path.join(dir, doc.url, 'index.html'), templates.docPage(site, section, about, doc));
+    }
+  }
   // CHANGELOG.md gets a page of its own at <name>/changes/, its versions as the contents.
   if (changelog) {
-    const changes = await toOurPages(changelog.replace(/(id|href)="(#?)user-content-/g, '$1="$2'), '../../', name);
-    await mkdir(path.join(dir, 'changes'), { recursive: true });
-    await writeFile(path.join(dir, 'changes', 'index.html'), templates.changesPage(site, section, info, changes, headingsOf(changes)));
+    const text = await toOurPages(changelog.replace(/(id|href)="(#?)user-content-/g, '$1="$2'), '../../', name);
+    await mkdir(path.join(out, name, 'changes'), { recursive: true });
+    await writeFile(path.join(out, name, 'changes', 'index.html'), templates.changesPage(site, section, info, text, headingsOf(text)));
   }
-  for (const doc of docs) {
-    await mkdir(path.join(dir, doc.url), { recursive: true });
-    await writeFile(path.join(dir, doc.url, 'index.html'), templates.docPage(site, section, info, doc));
-  }
-  console.log(`${name}: ${copied.size} image(s), ${docs.length} doc page(s)${info.release ? `, ${info.release}` : ''}`);
+  console.log(`${name}: ${versions.map((v) => `${v.kind === 'next' ? 'next' : v.ref} (${v.docs.length} doc pages${v.kind === 'next' ? `, ${v.docs.filter((d) => d.change).length} differ` : ''})`).join(', ')}`);
   return info;
 }
 

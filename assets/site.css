@@ -751,6 +751,60 @@ a.addon:hover { background: var(--parchment); border-color: var(--gold-lo); }
   .picture-choices option::checkmark { color: #ffd100; }
 }
 
+/* The versions a project has pages of, and what to know about the one that is open. */
+.entry-head > .version-bar { flex: 1 1 100%; display: grid; gap: .6rem; }
+.versions { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .8rem; font: 1rem/1.3 var(--ui); }
+.versions > span { color: var(--ink-soft); }
+.versions ul { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0; padding: 0; list-style: none; }
+.versions a { display: block; padding: .3rem .7rem; border: 1px solid var(--rule); color: var(--link); text-decoration: none; }
+.versions a:hover { border-color: var(--gold); }
+.versions a[aria-current] { border-color: var(--gold); box-shadow: inset 0 -2px var(--gold); color: var(--title); font-weight: 700; }
+.versions small { color: var(--ink-soft); font-weight: 400; }
+.version-note { max-width: 75ch; margin: 0; color: var(--ink-soft); }
+.version-note strong { color: var(--title); }
+.version-note label { display: flex; align-items: center; gap: .5rem; width: fit-content; margin-top: .4rem; padding: .2rem 0; cursor: pointer; }
+.version-note input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--gold); }
+.change { margin-left: .2rem; color: var(--ink-faint); font: 700 .75rem/1 var(--ui); white-space: nowrap; }
+.change.new { color: var(--came); }
+
+/* What came and what went in the next version. Line and colour both tell, as not everybody sees the colours. */
+:root { --came: #1d5c2a; --went: #8f2418; --came-ground: rgb(42 130 60 / .16); --went-ground: rgb(170 40 25 / .12); }
+:root[data-skin] { --came: #7fd88f; --went: #ff9c8f; --came-ground: rgb(70 200 100 / .18); --went-ground: rgb(255 90 70 / .16); }
+.readme ins { color: inherit; background: var(--came-ground); text-decoration: underline 2px var(--came); text-underline-offset: .18em; }
+.readme del { color: var(--went); background: var(--went-ground); text-decoration: line-through 1px; }
+.readme ins:has(> img, > a > img) { display: inline-block; outline: 2px solid var(--came); outline-offset: 3px; }
+.readme del + ins { margin-left: .25em; }
+.readme del img { opacity: .45; }
+.no-changes .readme ins { background: none; text-decoration: none; outline: none !important; }
+.no-changes [data-gone], .no-changes .readme del, .no-changes .compare-before, .no-changes .compare > input, .no-changes .compare small { display: none; }
+
+/* A picture in two versions. */
+.compare { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); gap: 1rem; position: relative; }
+.compare > span { display: block; position: relative; }
+.compare img { display: block; max-width: 100%; margin: 0 auto; }
+.compare small { position: absolute; top: .4rem; left: .4rem; padding: .1rem .5rem; color: #fff; background: rgb(0 0 0 / .72); font: .85rem/1.4 var(--ui); pointer-events: none; }
+.compare.single .compare-before, .compare.single > input { display: none; }
+.compare.slides { --at: 50%; display: grid; width: fit-content; max-width: 100%; margin: 0 auto; grid-template-columns: minmax(0, auto); gap: 0; }
+.compare.slides > * { grid-area: 1 / 1; }
+.compare.slides .compare-after small { left: auto; right: .4rem; }
+.compare.slides .compare-before { clip-path: inset(0 calc(100% - var(--at)) 0 0); }
+.compare.slides .compare-after { clip-path: inset(0 0 0 var(--at)); }
+.compare.slides.single .compare-after, .no-changes .compare.slides .compare-after { clip-path: none; }
+.compare > input {
+  --thumb: 2.5rem;
+  appearance: none; z-index: 1; width: calc(100% + var(--thumb)); height: 100%; margin: 0 calc(var(--thumb) / -2); background: none; cursor: ew-resize; touch-action: pan-y;
+}
+.compare > input::-webkit-slider-runnable-track { height: 100%; }
+.compare > input::-webkit-slider-thumb {
+  appearance: none; width: var(--thumb); height: 100%; border: 0;
+  background: radial-gradient(circle at center, var(--gold) 0 .7rem, #000 .7rem .8rem, transparent .8rem), linear-gradient(90deg, transparent calc(50% - 2px), #000 0, var(--gold) calc(50% - 1px) calc(50% + 1px), #000 0 calc(50% + 2px), transparent 0);
+}
+.compare > input::-moz-range-thumb {
+  width: var(--thumb); height: 100%; border: 0; border-radius: 0;
+  background: radial-gradient(circle at center, var(--gold) 0 .7rem, #000 .7rem .8rem, transparent .8rem), linear-gradient(90deg, transparent calc(50% - 2px), #000 0, var(--gold) calc(50% - 1px) calc(50% + 1px), #000 0 calc(50% + 2px), transparent 0);
+}
+.compare > input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
 /* A sound to play: a small gold key, or its own wave cut out of the picture in its row, which lights up with it. */
 .readme .markdown-body a.sound {
   display: inline-flex; align-items: center; gap: .3rem; margin: .35rem .2rem 0 0; padding: .2rem .6rem;

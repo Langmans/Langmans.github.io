@@ -68,11 +68,12 @@ films.forEach((film) => {
 </script>` : '');
 
 /** `icon` is the favicon: the project's or page's own icon, the site's on an index page. */
-function head({ title, description, base, icon, css = [] }) {
+function head({ title, description, base, icon, css = [], version }) {
+  // Search engines only need the pages of the newest release.
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+${version?.dir ? '<meta name="robots" content="noindex">\n' : ''}<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <title>${escapeHtml(title)}</title>
@@ -143,13 +144,13 @@ ${[{ level: 2, id: 'top', text: first }, ...headings].map((h) => `      <li clas
  */
 function docMenu(up, info, doc) {
   const own = [
-    `      <li><a class="open" href="#top">${escapeHtml(doc.title)}</a></li>`,
+    `      <li><a class="open" href="#top">${escapeHtml(doc.title)}${changeTag(doc)}</a></li>`,
     ...doc.headings.map((h) => `      <li class="l3"><a href="#${escapeHtml(h.id)}">${escapeHtml(h.text)}</a></li>`),
   ].join('\n');
   const listed = [info.modules, info.docs].some((docs) => docs?.includes(doc));
   const group = (label, docs) => docs?.length ? [
     `      <li class="group">${label}</li>`,
-    ...docs.map((d) => d === doc ? own : `      <li><a href="${up}${encodeURI(d.url)}">${escapeHtml(d.title)}</a></li>`),
+    ...docs.map((d) => d === doc ? own : `      <li><a href="${up}${encodeURI(d.url)}">${escapeHtml(d.title)}${changeTag(d)}</a></li>`),
   ].join('\n') : '';
   return `<aside class="toc" aria-label="Pages about ${escapeHtml(info.name)}" data-top="${escapeHtml(doc.title)}">
   <details open>
@@ -247,8 +248,8 @@ const clients = (base, info) => info.clients.map((name) =>
 
 /** Clients, release and date, the line under a name where the spellbook shows a spell's rank. */
 function rank(base, info, withDate = false) {
-  const version = info.release && (withDate
-    ? `<a href="${escapeHtml(info.releaseUrl)}">${escapeHtml(info.release)}</a>` : escapeHtml(info.release));
+  const version = !info.release ? (info.version.kind === 'next' ? 'next version' : 'not released yet') : withDate
+    ? `<a href="${escapeHtml(info.releaseUrl)}">${escapeHtml(info.release)}</a>` : escapeHtml(info.release);
   const parts = [version, withDate && info.updated && escapeHtml(`updated ${info.updated}`)].filter(Boolean);
   return [clients(base, info), ...parts].filter(Boolean).join(' <span aria-hidden="true">/</span> ');
 }
@@ -284,7 +285,7 @@ const boxLine = (label, body) => `<div class="info-line"><span class="info-label
 /** Pages to read, as a contents list. */
 function docLine(label, docs) {
   if (!docs?.length) return '';
-  const rows = docs.map((d) => `<li><a href="${encodeURI(d.url)}">${escapeHtml(d.title)}</a></li>`);
+  const rows = docs.map((d) => `<li><a href="${encodeURI(d.url)}">${escapeHtml(d.title)}</a>${changeTag(d)}</li>`);
   return boxLine(label, `<ul class="info-pages">${rows.join('')}</ul>`);
 }
 
@@ -316,7 +317,7 @@ function entry(base, section, info, h = 'h3') {
   <div>
     <${h}><a href="${base}${encodeURI(info.name)}/"><span class="name"${vt('name', info)}>${wrapName(info.name)}</span></a>${tags(info, section)}</${h}>
     <p>${escapeHtml(info.description)}</p>
-    ${info.clients.length || info.release ? `<p class="rank">${rank(base, info)}</p>` : ''}
+    <p class="rank">${rank(base, info)}</p>
   </div>
 </article>`;
 }
@@ -355,7 +356,7 @@ function ledger(base, section) {
   ${withCategory ? `<td data-key="${escapeHtml(info.category ?? '~')}">${info.category ? escapeHtml(info.category) : '<span class="none">–</span>'}</td>` : ''}
   <td data-key="${info.clients.length}">${clients(base, info)}</td>
   ${withTags ? `<td data-key="${escapeHtml(info.integrations.join(' '))}">${tags(info, section) || '<span class="none">–</span>'}</td>` : ''}
-  <td class="nowrap" data-key="${escapeHtml(info.release ?? '')}">${escapeHtml(info.release ?? '')}</td>
+  <td class="nowrap" data-key="${escapeHtml(info.release ?? '')}">${escapeHtml(info.release ?? 'not released yet')}</td>
   <td class="nowrap" data-key="${info.updated ?? ''}">${escapeHtml(info.updated ?? '')}</td>
 </tr>`);
   return `${filters}
@@ -432,6 +433,12 @@ ${VIEWS}
  */
 export function changesPage(site, section, info, changelog, headings) {
   const base = '../../';
+  const next = info.versions.find((v) => v.kind === 'next');
+  if (info.released) {
+    headings = headings.map((h) => (h.text === 'Unreleased' ? { ...h, text: 'In the next version' } : h));
+    changelog = changelog.replace(/(<h2[^>]*>)\[?Unreleased\]?(<\/h2>[\s\S]*?<\/div>)/, (m, open, close) =>
+      `${open}In the next version${close}<p>Not released yet${next ? `; the <a href="../${next.dir}">pages of the next version</a> show it` : ''}.</p>`);
+  }
   const toc = contents(headings, 'Top');
   return `${head({ title: `Changes · ${info.name} · ${site.title}`, description: `What changed in ${info.name}.`, base, icon: info.icon, css: [MARKDOWN_CSS] })}
 <body>
@@ -462,6 +469,75 @@ ${SPY}
 `;
 }
 
+/** Where the root of the site is, seen from the folder of a version: '../', or '../../' for one with a folder of its own. */
+const baseOf = (info) => (info.version.dir ? '../../' : '../');
+
+/** A page that is new, or differs, in the version that is not released yet. */
+const changeTag = (doc) => (doc.change ? ` <span class="change ${doc.change}">${doc.change === 'new' ? 'New' : 'Changed'}</span>` : '');
+
+/**
+ * The versions a project has pages of, each a link to the same page there, and what to know about the one that is open.
+ * `up` leads to the folder of this version, `file` is the page under docs/, null for the README.
+ */
+function versionBar(info, up, file = null, change = info.change) {
+  const { versions, version } = info;
+  const home = version.dir ? '../' : '';
+  const newest = versions.find((v) => v.kind === 'newest');
+  const to = (v) => `${up}${home}${v.dir}${file && v.files.has(file) ? encodeURI(file.replace(/\.md$/i, '/')) : ''}` || './';
+  const label = (v) => `${escapeHtml(v.label)}${v.kind === 'newest' ? ' <small>newest</small>' : v.kind === 'beta' ? ' <small>beta</small>' : ''}`;
+  const list = versions.length < 2 ? '' : `<nav class="versions" aria-label="Version">
+      <span>Version</span>
+      <ul>${versions.map((v) => `<li><a href="${to(v)}"${v === version ? ' aria-current="page"' : ''}>${label(v)}</a></li>`).join('')}</ul>
+    </nav>`;
+  const back = newest && `<a href="${to(newest)}">${escapeHtml(newest.label)}</a>`;
+  const gone = info.gone?.length && !file ? ` Gone in it: ${info.gone.map((f) => `<a href="${up}${home}${encodeURI(f.replace(/\.md$/i, '/'))}">${escapeHtml(f)}</a>`).join(', ')}.` : '';
+  const said = {
+    next: () => `<strong>Not released yet.</strong> This is what the next version brings; what you can download now is ${back}. ${
+      change === 'new' ? 'This page is new.' : change ? 'What changed is marked.' : 'Nothing changed on this page.'}${gone}${
+      change === 'changed' ? '<label><input type="checkbox" class="show-changes" checked> Show what changed</label>' : ''}`,
+    unreleased: () => '<strong>Not released yet.</strong> There is no version to download so far. This page tells what is on GitHub now, and that can still change.',
+    older: () => `These pages are about an older version. The newest is ${back}.`,
+    beta: () => `These pages are about an older beta. The newest version is ${back}.`,
+  }[version.kind]?.();
+  return list || said ? `<div class="version-bar">${list}${said ? `<p class="version-note">${said}</p>` : ''}</div>` : '';
+}
+
+/** A picture in two versions, one on top of the other with a slider between them; next to each other without the script. */
+export const compared = (before, after) => `<span class="compare"><span class="compare-before"><img src="${before.src}" alt="Before: ${before.alt}"><small>Before</small></span><span class="compare-after"><img src="${after.src}" alt="${after.alt}"><small>Next version</small></span></span>`;
+
+// The switch for the marks (kept in the browser), and the slider: only for two pictures of the same size, as others
+// do not fit on each other.
+const CHANGES = `<script>
+(() => {
+  const box = document.querySelector('.show-changes');
+  const show = (on) => document.documentElement.classList.toggle('no-changes', !on);
+  if (box) {
+    try { box.checked = localStorage.getItem('changes') !== 'hide'; } catch {}
+    show(box.checked);
+    box.addEventListener('change', () => {
+      show(box.checked);
+      try { localStorage.setItem('changes', box.checked ? 'show' : 'hide'); } catch {}
+    });
+  }
+  document.querySelectorAll('.compare').forEach(async (compare) => {
+    const [before, after] = compare.querySelectorAll('img');
+    try { await Promise.all([before.decode(), after.decode()]); } catch { return; }
+    if (before.naturalWidth !== after.naturalWidth || before.naturalHeight !== after.naturalHeight) return;
+    const range = Object.assign(document.createElement('input'), { type: 'range', min: 0, max: 100, value: 50 });
+    range.setAttribute('aria-label', 'How much of the next version to show: ' + after.alt);
+    const slide = () => {
+      compare.style.setProperty('--at', range.value + '%');
+      range.setAttribute('aria-valuetext', range.value + '% before, ' + (100 - range.value) + '% next version');
+    };
+    range.addEventListener('input', slide);
+    slide();
+    compare.classList.add('slides');
+    compare.append(range);
+  });
+})();
+</script>`;
+const changesScript = (info) => (info.version.kind === 'next' ? CHANGES : '');
+
 /** Folded parts right after each other that share a name (so one is open at a time) become tabs (.choices). */
 function tabbed(html) {
   const part = /<details name="([^"]+)"(?:(?!<\/details>)[\s\S])*<\/details>/.source;
@@ -486,8 +562,8 @@ function takeInspiration(body) {
 export function docPage(site, section, info, doc) {
   const inspired = takeInspiration(doc.html);
   const up = '../'.repeat(doc.url.split('/').length - 1);
-  const base = `${up}../`;
-  return `${head({ title: `${doc.title} · ${info.name} · ${site.title}`, description: `${doc.title}, a page about ${info.name}.`, base, icon: info.icon, css: [MARKDOWN_CSS] })}
+  const base = `${up}${baseOf(info)}`;
+  return `${head({ title: `${doc.title} · ${info.name} · ${site.title}`, description: `${doc.title}, a page about ${info.name}.`, version: info.version, base, icon: info.icon, css: [MARKDOWN_CSS] })}
 <body>
 ${topBar(site, site.sections, section, base)}
 <div class="book">
@@ -499,10 +575,11 @@ ${topBar(site, site.sections, section, base)}
         <p class="desc">${escapeHtml(doc.title)}</p>
         <nav class="buttons" aria-label="Links">
           <a class="btn" href="${up}">README</a>
-          <a class="btn" href="${info.url}/blob/HEAD/${encodeURI(doc.file)}">${BUTTON_ICONS.GitHub}${escapeHtml(doc.file)}</a>
+          <a class="btn" href="${info.url}/blob/${encodeURI(info.ref)}/${encodeURI(doc.file)}">${BUTTON_ICONS.GitHub}${escapeHtml(doc.file)}</a>
         </nav>
       </div>
       ${inspired.block}
+      ${versionBar(info, up, doc.file, doc.change)}
     </header>
     ${docMenu(up, info, doc)}
     <div class="readme">
@@ -515,6 +592,7 @@ ${SPY}
 ${LIGHTBOX}
 ${PICTURES}
 ${SOUNDS}
+${changesScript(info)}
 ${films(doc.html, base)}
 </body>
 </html>
@@ -522,7 +600,7 @@ ${films(doc.html, base)}
 }
 
 export function repoPage(site, section, group, info, readme) {
-  const base = '../';
+  const base = baseOf(info);
   // The page header already carries the name; drop the README's own first h1.
   let body = dropFirstH1(readme);
   body = tabbed(body);
@@ -568,7 +646,7 @@ export function repoPage(site, section, group, info, readme) {
   }
   const toc = contents(info.headings);
   const sections = site.sections;
-  return `${head({ title: `${info.name} · ${site.title}`, description: info.description, base, icon: info.icon, css: [MARKDOWN_CSS] })}
+  return `${head({ title: `${info.name} · ${site.title}`, description: info.description, version: info.version, base, icon: info.icon, css: [MARKDOWN_CSS] })}
 <body>
 ${topBar(site, sections, section, base)}
 <div class="book">
@@ -584,6 +662,7 @@ ${topBar(site, sections, section, base)}
         </nav>
       </div>
       ${inspired.block}
+      ${versionBar(info, '')}
     </header>
     ${toc}
     <div class="readme">
@@ -596,6 +675,7 @@ ${SPY}
 ${LIGHTBOX}
 ${PICTURES}
 ${SOUNDS}
+${changesScript(info)}
 ${films(body, base)}
 </body>
 </html>
@@ -746,11 +826,14 @@ const PICTURES = `<script>
     if (row.previousElementSibling?.matches('.picture-choices, ' + ROW)) return;
     const img = row.previousElementSibling?.querySelector('img');
     if (!img) return;
+    // A picture in both versions: a part is shown of both, another file only as it is in the next version.
+    const both = img.closest('.compare');
+    const shown = both?.querySelector('.compare-after img') ?? img;
     const around = img.closest('a');
     const controls = document.createElement('div');
     controls.className = 'picture-choices';
     row.before(controls);
-    let file = img.src.split('#')[0];
+    let file = shown.src.split('#')[0];
     const parts = [];
     for (let line = row; line?.matches(ROW);) {
       const links = [...line.querySelectorAll('a.picture')];
@@ -769,7 +852,10 @@ const PICTURES = `<script>
           if (!option) return;
           option.selected = true;
           if (!isPart) file = option.value;
-          img.src = file + (parts.length ? '#' + parts.map((one) => one.value).join('-') : '');
+          const part = parts.length ? '#' + parts.map((one) => one.value).join('-') : '';
+          shown.src = file + part;
+          if (both && isPart) img.src = img.src.split('#')[0] + part;
+          if (both && !isPart) both.classList.add('single');
           if (around) around.href = img.src;
         },
       });
@@ -823,7 +909,7 @@ const SOUNDS = `<script>
     paint(playing, on ? 0 : undefined);
   };
   const draw = async (a) => {
-    const art = a.closest('tr')?.querySelector('img');
+    const row = a.closest('tr'), art = row?.querySelector('.compare-after img') ?? row?.querySelector('img');
     if (!art) return;
     try {
       const file = await (await fetch(a.href)).arrayBuffer();

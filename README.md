@@ -31,6 +31,9 @@ there, fetches from GitHub:
 | Links to another project | a link to another repo of `sites.json`, or to its changelog or a page under its `docs/`, goes to its page here; Alt+click opens it on GitHub |
 | Contents list | the README's `h2` and `h3` headings |
 | Version | the newest GitHub release, if any; a pre-release only when there is no other |
+| Versions of the pages | the normal pages are those of the newest release. `<name>/next/` has those of the default branch when they differ, and `<name>/<tag>/` those of the five releases before it (a beta only while nothing stable came after it). A release that only holds files, such as films, has a tag that is no number and does not count |
+| What changed | on the pages of the next version `scripts/diff.mjs` marks words with `<ins>` and `<del>`, a picture that changed shows both with a slider, and the menu says which pages are new or changed |
+| Not released yet | a repo without a release shows its default branch and says so, without marks: there is nothing to compare with. On the changes page *Unreleased* of a released project reads *In the next version* |
 | Download button | that release, for who has no `X-Curse-Project-ID` |
 
 `scripts/templates.mjs` holds the HTML, `assets/site.css` the look (a spellbook: leather,
@@ -54,6 +57,7 @@ GitHub's markdown endpoint, linked in the top bar after the books.
 ```sh
 GITHUB_TOKEN=$(gh auth token) node scripts/build.mjs
 node scripts/serve.mjs   # http://127.0.0.1:4173/
+node --test scripts/     # the marks
 ```
 
 Without a token GitHub allows 60 requests an hour, too few for a full build.

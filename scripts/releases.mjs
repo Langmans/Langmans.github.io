@@ -6,6 +6,9 @@
 import { appendFile, readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
+/** A release of the project itself; one that only holds files, such as films, has another kind of tag. */
+export const isVersion = (tag) => /^v?\d/.test(tag);
+
 /** The newest one, a pre-release only when there is nothing else. */
 export const newest = (releases) => releases?.find((r) => !r.prerelease && !r.draft) ?? releases?.find((r) => !r.draft) ?? null;
 
@@ -23,7 +26,7 @@ export async function tags(site, token) {
   if (!res.ok || !data) throw new Error(`releases: ${res.status}`);
   return Object.fromEntries(repos.map((name, i) => {
     const nodes = data[`r${i}`]?.releases.nodes.map((r) => ({ tag: r.tagName, prerelease: r.isPrerelease, draft: r.isDraft }));
-    return [name, newest(nodes)?.tag ?? null];
+    return [name, newest(nodes?.filter((r) => isVersion(r.tag)))?.tag ?? null];
   }));
 }
 
