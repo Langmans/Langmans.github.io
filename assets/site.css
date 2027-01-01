@@ -812,6 +812,7 @@ a.addon:hover { background: var(--parchment); border-color: var(--gold-lo); }
 .compare > span { display: block; position: relative; }
 .compare img { display: block; max-width: 100%; margin: 0 auto; }
 .compare small { position: absolute; top: .4rem; left: .4rem; padding: .1rem .5rem; color: #fff; background: rgb(0 0 0 / .72); font: .85rem/1.4 var(--ui); pointer-events: none; }
+@media (forced-colors: active) { .compare small { background: Canvas; border: 1px solid; } }
 .compare.single .compare-before, .compare.single > input { display: none; }
 .compare.slides { --at: 50%; display: grid; width: fit-content; max-width: 100%; margin: 0 auto; grid-template-columns: minmax(0, auto); gap: 0; }
 .compare.slides > * { grid-area: 1 / 1; }

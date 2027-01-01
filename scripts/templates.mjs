@@ -521,7 +521,12 @@ export const compared = (before, after) => `<span class="compare"><span class="c
 const CHANGES = `<script>
 (() => {
   const label = document.querySelector('.changes-switch'), box = label?.querySelector('input');
-  const show = (on) => document.documentElement.classList.toggle('no-changes', !on);
+  const added = document.querySelectorAll('ins');
+  const show = (on) => {
+    document.documentElement.classList.toggle('no-changes', !on);
+    // Without the marks a screen reader does not say "inserted" either.
+    for (const ins of added) on ? ins.removeAttribute('role') : ins.setAttribute('role', 'none');
+  };
   if (box) {
     // It stays in sight: above the contents, which scroll along, and on narrow screens in the bar with the menu.
     const narrow = matchMedia('(max-width: 60rem)');
