@@ -765,10 +765,28 @@ a.addon:hover { background: var(--parchment); border-color: var(--gold-lo); }
 .version-note { max-width: 75ch; margin: 0; color: var(--ink-soft); }
 .version-note strong { color: var(--title); }
 .changes-switch { display: flex; align-items: center; gap: .5rem; width: fit-content; min-height: 1.75rem; color: var(--ink); font: .95rem/1.2 var(--ui); cursor: pointer; }
-.changes-switch input { flex: none; width: 1.5rem; height: 1.5rem; margin: 0; accent-color: var(--title); }
-.toc > .changes-switch { position: sticky; top: 0; z-index: 1; width: auto; margin-bottom: .6rem; padding: .3rem; background: var(--parchment); }
+/* A leather groove with a gold stud; on, the groove is the red of the buttons. */
+.changes-switch input {
+  --stud: 1.1rem;
+  appearance: none; flex: none; display: grid; align-items: center; width: 2.75rem; height: 1.6rem; margin: 0; padding: 0 2px; cursor: pointer;
+  border: 2px solid; border-color: var(--gold-lo) var(--gold) var(--gold) var(--gold-lo); border-radius: 1rem;
+  background: linear-gradient(#1c100a, var(--leather-hi)); box-shadow: inset 0 2px 4px rgb(0 0 0 / .6);
+}
+/* All border, as that is what stays when Windows puts its own contrast colours in. */
+.changes-switch input::before {
+  content: ""; width: 0; height: 0; border: calc(var(--stud) / 2) solid #a8977a; border-radius: 50%; box-shadow: 0 1px 2px #000;
+}
+.changes-switch input:checked { background: linear-gradient(#6c120c, #a8261b); }
+.changes-switch input:checked::before { border-color: var(--gold-hi); transform: translateX(calc(2.75rem - 8px - var(--stud))); }
+.changes-switch:hover input { box-shadow: inset 0 2px 4px rgb(0 0 0 / .6), 0 0 .5rem rgb(255 200 80 / .55); }
+@media (prefers-reduced-motion: no-preference) { .changes-switch input::before { transition: transform .2s var(--ease), border-color .2s var(--ease); } }
+/* The contents scroll below it. */
+@media (min-width: 60.01rem) {
+  .toc:has(> .changes-switch) { display: flex; flex-direction: column; gap: .9rem; overflow: visible; }
+  .toc:has(> .changes-switch) > details { min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--rule) transparent; }
+}
 .menu > .changes-switch { position: absolute; top: .55rem; right: 1rem; }
-.menu:has(> .changes-switch) summary { padding-right: 8.5rem; }
+.menu:has(> .changes-switch) summary { margin-right: 9.75rem; }
 .change { margin-left: .2rem; color: var(--ink-faint); font: 700 .75rem/1 var(--ui); white-space: nowrap; }
 .change.new { color: var(--came); }
 

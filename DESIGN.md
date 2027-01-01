@@ -90,6 +90,8 @@ belongs to the game's world; the README column inside a leaf stays a calm readin
   what the open one is: not released yet, or older. Honest before handsome: nothing released says so.
 - **Marks of the next version**: what came has a green line under it and a green ground, what went is struck through in
   red; line and colour both tell. In the menu a small *New* (green) or *Changed* after the page's name.
+- **Switch** for the marks: a leather groove with a gold stud, red as the buttons when on; flat and square in ElvUI, a
+  pill in EllesmereUI. It stands above the contents, which scroll below it.
 - **Picture slider**: before and after on top of each other, a gold line with a round grip (a native range
   input). It follows the mouse; a finger drags or taps it, and the arrow keys move it. Pictures of different sizes stand next to each other instead.
 - **Button icons**: Octicons (GitHub mark, issue, history) and the CurseForge anvil before the label, in the button's

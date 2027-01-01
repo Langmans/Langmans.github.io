@@ -220,5 +220,13 @@
   [data-skin] .toc { border-color: var(--line); border-radius: var(--round); box-shadow: none; }
 }
 
+/* ElvUI's flat square, EllesmereUI's pill. */
+[data-skin] .changes-switch input { border: 1px solid var(--ink-faint); background: var(--field); box-shadow: none; }
+[data-skin="elvui"] .changes-switch input, [data-skin="elvui"] .changes-switch input::before { border-radius: 0; }
+[data-skin] .changes-switch input::before { border-color: var(--ink-soft); box-shadow: none; }
+[data-skin] .changes-switch input:checked { border-color: var(--accent); background: var(--accent); }
+[data-skin] .changes-switch input:checked::before { border-color: #fff; transform: translateX(calc(2.75rem - 6px - var(--stud))); }
+[data-skin="ellesmere"] .changes-switch input:checked::before { border-color: #06231b; }
+
 /* GitHub's own colour for it is made for a light page. */
 [data-skin] .readme .markdown-body .markdown-alert-title { color: var(--accent-text); }

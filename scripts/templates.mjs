@@ -505,7 +505,7 @@ function versionBar(info, up, file = null, change = info.change) {
   const said = {
     next: () => `<strong>Not released yet.</strong> This is what the next version brings; what you can download now is ${back}. ${
       change === 'new' ? 'This page is new.' : change ? 'What changed is marked.' : 'Nothing changed on this page.'}${gone}${
-      change === 'changed' ? '<label class="changes-switch"><input type="checkbox" checked> Show changes</label>' : ''}`,
+      change === 'changed' ? '<label class="changes-switch"><input type="checkbox" role="switch" checked> Show changes</label>' : ''}`,
     unreleased: () => '<strong>Not released yet.</strong> There is no version to download so far. This page tells what is on GitHub now, and that can still change.',
     older: () => `These pages are about an older version. The newest is ${back}.`,
     beta: () => `These pages are about an older beta. The newest version is ${back}.`,
