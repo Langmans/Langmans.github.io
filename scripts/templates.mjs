@@ -413,7 +413,10 @@ ${ledger(base, section)}
     </div>
   </div>
   ${solo ? '' : `<nav class="tabs" aria-label="Chapters">
+  <details open>
+    <summary>Chapters<span class="toc-now"></span></summary>
 ${tabs}
+  </details>
   </nav>`}
 </div>
 <footer class="foot">Built ${built} from the READMEs on <a href="https://github.com/${site.owner}">github.com/${escapeHtml(site.owner)}</a>.${NOTICE}</footer>
@@ -664,12 +667,15 @@ const VIEWS = `<script>
 // contents are a closed sticky bar: it names that part, and closes again after a jump.
 const SPY = `<script>
 (() => {
-  const narrow = matchMedia('(max-width: 60rem)').matches;
-  const details = document.querySelector('.toc details');
+  const narrow = matchMedia('(max-width: 60rem)');
+  const details = document.querySelector('.toc details, .tabs details');
   const now = document.querySelector('.toc-now');
-  if (narrow) details?.removeAttribute('open');
-  details?.querySelector('ol').addEventListener('click', (e) => {
-    if (narrow && e.target.closest('a')) details.removeAttribute('open');
+  // A bar that opens on narrow screens; on wide ones the list is always there.
+  const fold = () => details?.toggleAttribute('open', !narrow.matches);
+  fold();
+  narrow.addEventListener('change', fold);
+  details?.addEventListener('click', (e) => {
+    if (narrow.matches && e.target.closest('a')) fold();
   });
   const links = [...document.querySelectorAll('.tabs a, .toc a[href^="#"]')];
   const byId = new Map(links.map((a) => [decodeURIComponent(a.hash.slice(1)), a]));
@@ -682,7 +688,8 @@ const SPY = `<script>
   const io = new IntersectionObserver((seen) => {
     const top = seen.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
     if (top) light(top.target.id);
-  }, { rootMargin: '0px 0px -70% 0px' });
+    // On narrow screens what is under the bar does not count as read.
+  }, { rootMargin: (narrow.matches ? '-72px' : '0px') + ' 0px -70% 0px' });
   targets.forEach((t) => io.observe(t));
   light(targets[0].id);
 })();

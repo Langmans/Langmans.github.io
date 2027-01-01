@@ -125,13 +125,14 @@ a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 
   position: sticky;
   top: 1.5rem;
   margin-top: 4.5rem;
-  display: flex;
-  flex-direction: column;
-  gap: .6rem;
 }
+
+/* The bar that opens the list is for narrow screens. */
+.tabs summary { display: none; }
 
 .tabs a {
   display: block;
+  margin-bottom: .6rem;
   width: 3.5rem;
   padding: .45rem .45rem .45rem .35rem;
   background: var(--tab);
@@ -148,7 +149,7 @@ a { color: var(--link); text-underline-offset: .2em; text-decoration-thickness: 
 
 .tabs .icon { width: 2.5rem; height: 2.5rem; border-width: 2px; }
 
-.tabs span:not(.icon) {
+.tabs a span:not(.icon) {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
 }
 
@@ -969,27 +970,41 @@ a.addon:hover { background: var(--parchment); border-color: var(--gold-lo); }
 
 @media (max-width: 60rem) {
   .book { grid-template-columns: minmax(0, 1fr); padding-right: clamp(1rem, 4vw, 3rem); }
-  .tabs {
-    order: -1;
-    position: static;
-    margin: 0 0 -2px;
-    flex-direction: row;
-    padding-left: 1rem;
+  .tabs { order: -1; }
+  .book[data-view="table"] .tabs { display: none; }
+  .tabs summary { display: list-item; font: 1.15rem/1.2 var(--display); color: var(--title); cursor: pointer; }
+  .tabs a {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    width: auto;
+    margin: 0;
+    padding: .35rem .25rem;
+    border: 0;
+    border-radius: 4px;
+    background: none;
+    box-shadow: none;
+    color: var(--ink-soft);
+    font: 1rem/1.3 var(--ui);
+    text-decoration: none;
   }
-  .tabs a { border: 2px solid var(--gold-lo); border-bottom: 0; border-radius: 6px 6px 0 0; width: auto; padding: .4rem .4rem .3rem; }
-  .tabs a:hover, .tabs a[aria-current] { transform: translateY(-.25rem); }
+  .tabs a:hover, .tabs a[aria-current] { transform: none; background: none; color: var(--title); }
+  .tabs a[aria-current] { font-weight: 600; }
+  .tabs .icon { width: 2rem; height: 2rem; }
+  .tabs a span:not(.icon) { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
   .spread { background: radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(140, 95, 35, .28)), var(--parchment); }
   .leaf-head, .chapter h2 { max-width: none; }
   .spells { grid-template-columns: minmax(0, 1fr); }
   .page { grid-template-columns: minmax(0, 1fr); }
   /* The contents stay at the top of the screen as a bar that names the part being read;
      opened, the list scrolls inside it. */
-  .toc {
+  .toc, .tabs {
     position: sticky;
     top: 0;
     z-index: 5;
     max-height: 75vh;
-    margin-bottom: 1.5rem;
+    overflow-y: auto;
+    margin: 0 0 1.5rem;
     padding: .75rem 1rem;
     border: 1px solid var(--rule);
     border-radius: 0 0 4px 4px;
@@ -999,10 +1014,11 @@ a.addon:hover { background: var(--parchment); border-color: var(--gold-lo); }
   .toc summary { margin: 0; }
   .toc-now { display: inline; margin-left: .6rem; color: var(--ink-faint); font: .85rem/1.2 var(--ui); }
   .toc-now:not(:empty)::before { content: "· "; }
-  .toc details[open] .toc-now { display: none; }
+  :is(.toc, .tabs) details[open] .toc-now { display: none; }
   /* A jump lands below the sticky bar; GitHub puts the id on the anchor beside the heading. */
   .readme .markdown-body :is(h2, h3, h4, .anchor), #top { scroll-margin-top: 4rem; }
-  .toc details[open] summary { margin-bottom: .6rem; }
+  :is(.toc, .tabs) details[open] summary { margin-bottom: .6rem; }
+  .chapter { scroll-margin-top: 4rem; }
   .books { margin-left: 0; flex-wrap: wrap; }
 }
 
